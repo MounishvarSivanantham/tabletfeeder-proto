@@ -22,69 +22,100 @@ export function SimulationControls() {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 p-3 bg-panel-800 border-t border-panel-600">
-      {/* Mode toggle */}
-      <div className="flex rounded-md overflow-hidden border border-panel-600">
+    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-white border border-[#111111] hard-shadow-hover select-none shrink-0">
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Mode Selector */}
+        <div className="flex border border-[#111111] bg-[#F9F9F7]">
+          <button
+            onClick={() => setMode('AUTO')}
+            className={`px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors ${
+              mode === 'AUTO'
+                ? 'bg-[#111111] text-[#F9F9F7]'
+                : 'text-[#111111] hover:bg-[#E5E5E0]'
+            }`}
+          >
+            AUTO SEQUENCE
+          </button>
+          <button
+            onClick={() => setMode('MANUAL')}
+            className={`px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors border-l border-[#111111] ${
+              mode === 'MANUAL'
+                ? 'bg-[#111111] text-[#F9F9F7]'
+                : 'text-[#111111] hover:bg-[#E5E5E0]'
+            }`}
+          >
+            MANUAL OVERRIDE
+          </button>
+        </div>
+
+        <div className="h-6 w-[1px] bg-[#E5E5E0] hidden sm:block" />
+
+        {/* Start / Pause Engine */}
         <button
-          onClick={() => setMode('AUTO')}
-          className={`px-3 py-1.5 text-xs font-mono font-bold transition-colors ${
-            mode === 'AUTO' ? 'bg-blue-600 text-white' : 'bg-panel-800 text-slate-400 hover:text-slate-200'
+          onClick={isRunning ? stopEngine : startEngine}
+          className={`btn-base ${
+            isRunning
+              ? 'bg-[#111111] text-[#F9F9F7] hover:bg-white hover:text-[#111111]'
+              : 'bg-white text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]'
           }`}
+          disabled={disabled}
         >
-          AUTO
+          {isRunning ? <><Pause size={14} /> PAUSE ENGINE</> : <><Play size={14} /> START ENGINE</>}
         </button>
+
+        {/* Rotary Stepper Controls */}
+        <div className="flex border border-[#111111]">
+          <button
+            onClick={rotateLeft}
+            disabled={disabled || isDispensing}
+            className="px-3 py-2 text-xs font-mono font-bold flex items-center gap-1 bg-white hover:bg-[#111111] hover:text-white transition-colors disabled:opacity-40"
+            title="Step Counter-Clockwise 36°"
+          >
+            <ChevronLeft size={14} /> CCW
+          </button>
+          <button
+            onClick={rotateRight}
+            disabled={disabled || isDispensing}
+            className="px-3 py-2 text-xs font-mono font-bold flex items-center gap-1 bg-white border-l border-[#111111] hover:bg-[#111111] hover:text-white transition-colors disabled:opacity-40"
+            title="Step Clockwise 36°"
+          >
+            CW <ChevronRight size={14} />
+          </button>
+        </div>
+
+        {/* Dispense Actuation */}
         <button
-          onClick={() => setMode('MANUAL')}
-          className={`px-3 py-1.5 text-xs font-mono font-bold transition-colors ${
-            mode === 'MANUAL' ? 'bg-blue-600 text-white' : 'bg-panel-800 text-slate-400 hover:text-slate-200'
-          }`}
+          onClick={handleDispense}
+          disabled={!canDispense}
+          className="btn-primary"
+          title={canDispense ? 'Actuate dispense sequence' : 'Slot empty or operation in progress'}
         >
-          MANUAL
+          <Zap size={14} /> DISPENSE DOSE
+        </button>
+
+        {/* Home Zero */}
+        <button
+          onClick={() => homeDisc()}
+          disabled={disabled || isDispensing}
+          className="btn-secondary"
+          title="Return carousel to Hall-effect Zero Sensor"
+        >
+          <Home size={14} /> ZERO
+        </button>
+
+        {/* Reset */}
+        <button
+          onClick={() => resetSimulation()}
+          disabled={isDispensing}
+          className="btn-ghost"
+          title="Reset simulation parameters"
+        >
+          <RotateCcw size={14} /> RE-INIT
         </button>
       </div>
 
-      <div className="h-6 w-px bg-panel-600" />
-
-      {/* Playback */}
-      <button
-        onClick={isRunning ? stopEngine : startEngine}
-        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-          isRunning ? 'bg-yellow-600/20 text-yellow-400 border border-yellow-600/30' :
-          'bg-green-600/20 text-green-400 border border-green-600/30'
-        }`}
-        disabled={disabled}
-      >
-        {isRunning ? <><Pause size={12} /> PAUSE</> : <><Play size={12} /> START</>}
-      </button>
-
-      {/* Rotate */}
-      <button onClick={rotateLeft} disabled={disabled || isDispensing} className="btn-secondary flex items-center gap-1.5">
-        <ChevronLeft size={14} /> CCW
-      </button>
-      <button onClick={rotateRight} disabled={disabled || isDispensing} className="btn-secondary flex items-center gap-1.5">
-        CW <ChevronRight size={14} />
-      </button>
-
-      {/* Dispense */}
-      <button
-        onClick={handleDispense}
-        disabled={!canDispense}
-        className="btn-primary flex items-center gap-1.5"
-      >
-        <Zap size={14} /> DISPENSE
-      </button>
-
-      {/* Home */}
-      <button onClick={() => homeDisc()} disabled={disabled || isDispensing} className="btn-secondary flex items-center gap-1.5">
-        <Home size={14} /> HOME
-      </button>
-
-      {/* Reset */}
-      <button onClick={() => resetSimulation()} disabled={isDispensing} className="btn-secondary flex items-center gap-1.5">
-        <RotateCcw size={14} /> RESET
-      </button>
-
-      <div className="ml-auto">
+      {/* Emergency Stop Right */}
+      <div>
         <EmergencyStop />
       </div>
     </div>

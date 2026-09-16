@@ -5,13 +5,13 @@ import { DispenserAssembly3D } from './DispenserAssembly3D';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { simulationEngine } from '../../simulation/SimulationEngine';
-import { Sun, Moon, Camera, Tag, Trash2, Play } from 'lucide-react';
+import { Camera, Tag, Trash2, Play, FileText } from 'lucide-react';
 
 function LoadingFallback() {
   return (
     <Html center>
-      <div style={{ color: '#64748b', fontSize: 12, fontFamily: 'monospace', fontWeight: 500 }}>
-        Loading 3D CAD Scene...
+      <div className="bg-white border border-[#111111] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] shadow-[2px_2px_0px_0px_#111111]">
+        Rendering CAD Assembly...
       </div>
     </Html>
   );
@@ -61,12 +61,12 @@ function CameraController() {
 }
 
 interface DiscSceneProps {
-  initialBgMode?: 'white' | 'dark';
+  initialBgMode?: 'paper' | 'white';
 }
 
-export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
-  const [bgMode, setBgMode] = useState<'white' | 'dark'>(initialBgMode);
-  const isWhite = bgMode === 'white';
+export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
+  const [paperMode, setPaperMode] = useState<'paper' | 'white'>(initialBgMode);
+  const isPaper = paperMode === 'paper';
 
   const show3dLabels = useSimulationStore((s) => s.show3dLabels);
   const cameraPreset = useSimulationStore((s) => s.cameraPreset);
@@ -80,10 +80,10 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
   const clearCollectionTray = useSimulationStore((s) => s.clearCollectionTray);
   const setCutawayView = useSimulationStore((s) => s.setCutawayView);
 
-  const bgColor = isWhite ? '#ffffff' : '#0a0f1e';
-  const floorColor = isWhite ? '#f8fafc' : '#0a0f1e';
-  const gridColor1 = isWhite ? '#64748b' : '#1e293b';
-  const gridColor2 = isWhite ? '#cbd5e1' : '#1e293b';
+  const bgColor = isPaper ? '#F9F9F7' : '#FFFFFF';
+  const floorColor = isPaper ? '#F5F5F0' : '#FAFAFA';
+  const gridColor1 = '#111111';
+  const gridColor2 = '#E5E5E0';
 
   const handleCameraChange = (preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION') => {
     setCameraPreset(preset);
@@ -93,12 +93,21 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
   };
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', backgroundColor: bgColor, transition: 'background-color 0.3s ease' }}>
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+        overflow: 'hidden',
+        backgroundColor: bgColor,
+        transition: 'background-color 0.2s ease',
+      }}
+    >
       {/* Top-Left Camera & Control Overlays */}
       <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 10, display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {/* Camera Preset Toolbar */}
-        <div className="flex items-center gap-1 bg-panel-900/90 backdrop-blur p-1 rounded-md border border-panel-700 shadow-md">
-          <Camera size={13} className="text-blue-400 ml-1 mr-0.5" />
+        <div className="flex items-center gap-1 bg-white p-1 border border-[#111111] shadow-[2px_2px_0px_0px_#111111]">
+          <Camera size={13} className="text-[#111111] ml-1 mr-1" />
           {[
             { id: 'ISOMETRIC', label: 'ISO' },
             { id: 'TOP', label: 'TOP' },
@@ -109,10 +118,10 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
             <button
               key={id}
               onClick={() => handleCameraChange(id as any)}
-              className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold transition-all ${
+              className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all border ${
                 cameraPreset === id
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-panel-800'
+                  ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
+                  : 'bg-transparent text-[#111111] border-transparent hover:border-[#111111]'
               }`}
             >
               {label}
@@ -121,13 +130,13 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
         </div>
 
         {/* Labels & Tray Actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap">
           <button
             onClick={() => setShow3dLabels(!show3dLabels)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono font-bold border transition-all ${
+            className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border transition-all ${
               show3dLabels
-                ? 'bg-blue-950/80 border-blue-600 text-blue-300'
-                : 'bg-panel-900/90 border-panel-700 text-slate-400 hover:text-slate-200'
+                ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
+                : 'bg-white border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]'
             }`}
           >
             <Tag size={12} />
@@ -137,7 +146,7 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
           {dispensedItemsInTray.length > 0 && (
             <button
               onClick={clearCollectionTray}
-              className="flex items-center gap-1 px-2.5 py-1 rounded text-[10px] font-mono font-bold bg-purple-950/80 border border-purple-600 text-purple-300 hover:bg-purple-900 transition-all"
+              className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider bg-white border border-[#CC0000] text-[#CC0000] hover:bg-[#CC0000] hover:text-white transition-all"
             >
               <Trash2 size={12} />
               <span>CLEAR TRAY ({dispensedItemsInTray.length})</span>
@@ -147,23 +156,23 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
           <button
             onClick={() => simulationEngine.runFullDemo()}
             disabled={isDemoRunning}
-            className="flex items-center gap-1.5 px-3 py-1 rounded text-[10px] font-mono font-bold bg-green-600 hover:bg-green-500 text-white shadow-md transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-wider bg-[#111111] hover:bg-white hover:text-[#111111] text-[#F9F9F7] border border-[#111111] transition-all disabled:opacity-40"
           >
             <Play size={12} />
-            <span>{isDemoRunning ? 'DEMO RUNNING...' : 'RUN FULL DEMO'}</span>
+            <span>{isDemoRunning ? 'DEMO IN PROGRESS...' : 'DISPATCH DEMO'}</span>
           </button>
         </div>
 
         {/* Live Demo Progress Indicator */}
         {isDemoRunning && (
-          <div className="bg-panel-900/95 border border-green-600/60 rounded-md p-2 w-64 shadow-lg flex flex-col gap-1">
-            <div className="flex justify-between items-center text-[10px] font-mono text-green-400 font-bold">
+          <div className="bg-white border border-[#111111] p-2.5 w-64 shadow-[3px_3px_0px_0px_#111111] flex flex-col gap-1.5">
+            <div className="flex justify-between items-center text-[10px] font-mono text-[#111111] font-bold uppercase tracking-wider">
               <span>{demoStatus}</span>
               <span>{demoProgress}%</span>
             </div>
-            <div className="w-full bg-panel-800 rounded-full h-1.5 overflow-hidden border border-panel-700">
+            <div className="w-full bg-[#E5E5E0] border border-[#111111] h-2">
               <div
-                className="bg-green-500 h-full transition-all duration-300"
+                className="bg-[#111111] h-full transition-all duration-300"
                 style={{ width: `${demoProgress}%` }}
               />
             </div>
@@ -171,63 +180,52 @@ export function DiscScene({ initialBgMode = 'white' }: DiscSceneProps) {
         )}
       </div>
 
-      {/* Top-Right Background Toggle Button */}
+      {/* Top-Right Drafting Paper Tone Toggle */}
       <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}>
         <button
-          onClick={() => setBgMode(isWhite ? 'dark' : 'white')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '4px 10px',
-            borderRadius: '6px',
-            fontSize: '11px',
-            fontFamily: 'monospace',
-            fontWeight: 600,
-            cursor: 'pointer',
-            border: isWhite ? '1px solid #cbd5e1' : '1px solid #334155',
-            backgroundColor: isWhite ? '#ffffff' : '#1e293b',
-            color: isWhite ? '#0f172a' : '#f8fafc',
-            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-            transition: 'all 0.2s ease',
-          }}
-          title="Toggle Simulation Background Mode"
+          onClick={() => setPaperMode(isPaper ? 'white' : 'paper')}
+          className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#111111] text-[#111111] font-mono text-[10px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_#111111] hover:bg-[#F9F9F7] transition-all"
+          title="Toggle Drafting Canvas Tone"
         >
-          {isWhite ? <Sun size={13} className="text-amber-500" /> : <Moon size={13} className="text-blue-400" />}
-          <span>{isWhite ? 'White BG' : 'Dark BG'}</span>
+          <FileText size={12} className="text-[#CC0000]" />
+          <span>{isPaper ? 'NEWSPRINT VELLUM' : 'PURE WHITE'}</span>
         </button>
       </div>
 
-      <ErrorBoundary
-        fallback={
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: isWhite ? '#64748b' : '#94a3b8', fontSize: 14 }}>
-            3D scene unavailable
-          </div>
-        }
-      >
-        <Canvas shadows gl={{ antialias: true }}>
-          <color attach="background" args={[bgColor]} />
-          <PerspectiveCamera makeDefault position={[0, 6, 10]} fov={45} />
-          <CameraController />
+      {/* Strict 3D WebGL Canvas Boundary */}
+      <div className="absolute inset-0 overflow-hidden">
+        <ErrorBoundary
+          fallback={
+            <div className="flex items-center justify-center h-full text-[#737373] font-mono text-xs uppercase tracking-wider">
+              3D SCHEMATIC CAD VIEWPORT UNAVAILABLE
+            </div>
+          }
+        >
+          <Canvas shadows gl={{ antialias: true }} style={{ width: '100%', height: '100%' }}>
+            <color attach="background" args={[bgColor]} />
+            <PerspectiveCamera makeDefault position={[0, 6, 10]} fov={45} />
+            <CameraController />
 
-          <ambientLight intensity={isWhite ? 0.85 : 0.4} />
-          <directionalLight
-            position={[5, 10, 5]}
-            intensity={isWhite ? 1.4 : 1.2}
-            castShadow
-            shadow-mapSize={[1024, 1024]}
-          />
-          <pointLight position={[-5, 5, -5]} intensity={0.5} color="#3b82f6" />
-          <Suspense fallback={<LoadingFallback />}>
-            <DispenserAssembly3D isWhiteBg={isWhite} />
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.5, 0]} receiveShadow>
-              <planeGeometry args={[30, 30]} />
-              <meshStandardMaterial color={floorColor} roughness={0.8} metalness={0.1} />
-            </mesh>
-            <gridHelper args={[20, 20, gridColor1, gridColor2]} position={[0, -2.49, 0]} />
-          </Suspense>
-        </Canvas>
-      </ErrorBoundary>
+            <ambientLight intensity={0.9} />
+            <directionalLight
+              position={[5, 10, 5]}
+              intensity={1.5}
+              castShadow
+              shadow-mapSize={[1024, 1024]}
+            />
+            <pointLight position={[-5, 5, -5]} intensity={0.4} color="#ffffff" />
+            <Suspense fallback={<LoadingFallback />}>
+              <DispenserAssembly3D isWhiteBg={true} />
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.5, 0]} receiveShadow>
+                <planeGeometry args={[30, 30]} />
+                <meshStandardMaterial color={floorColor} roughness={0.8} metalness={0.1} />
+              </mesh>
+              <gridHelper args={[20, 20, gridColor1, gridColor2]} position={[0, -2.49, 0]} />
+            </Suspense>
+          </Canvas>
+        </ErrorBoundary>
+      </div>
     </div>
   );
 }
+

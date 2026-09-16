@@ -101,6 +101,9 @@ export interface SimulationStore {
   activeSequenceStep: number; // 1 to 6 sequence step
   show3dLabels: boolean;
   cameraPreset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION';
+  showTelemetryLedger: boolean;
+  setShowTelemetryLedger: (show: boolean) => void;
+  toggleTelemetryLedger: () => void;
 
   // Demo Run State
   isDemoRunning: boolean;
@@ -214,6 +217,9 @@ export const useSimulationStore = create<SimulationStore>((set, get) => ({
   activeSequenceStep: 1,
   show3dLabels: true,
   cameraPreset: 'ISOMETRIC',
+  showTelemetryLedger: false,
+  setShowTelemetryLedger: (show) => set({ showTelemetryLedger: show }),
+  toggleTelemetryLedger: () => set((s) => ({ showTelemetryLedger: !s.showTelemetryLedger })),
 
   isDemoRunning: false,
   demoProgress: 0,

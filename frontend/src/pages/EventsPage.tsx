@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2, Filter, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+import { Trash2, Filter, BookOpen } from 'lucide-react';
 import { useSimulation } from '../hooks/useSimulation';
 import type { EventSeverity } from '../types';
 
@@ -14,80 +14,174 @@ export function EventsPage() {
     return true;
   });
 
-  const severityIcon = (s: string) => {
-    if (s === 'ERROR' || s === 'CRITICAL') return <AlertCircle size={12} className="text-red-400 shrink-0" />;
-    if (s === 'WARNING') return <AlertTriangle size={12} className="text-yellow-400 shrink-0" />;
-    return <Info size={12} className="text-blue-400 shrink-0" />;
-  };
-
   const severityBadge = (s: string) => {
-    const map: Record<string, string> = {
-      INFO: 'text-blue-400 bg-blue-400/10 border-blue-400/20',
-      WARNING: 'text-yellow-400 bg-yellow-400/10 border-yellow-400/20',
-      ERROR: 'text-red-400 bg-red-400/10 border-red-400/20',
-      CRITICAL: 'text-red-500 bg-red-500/20 border-red-500/40',
-    };
-    return map[s] ?? 'text-slate-400 bg-slate-700 border-slate-600';
+    if (s === 'ERROR' || s === 'CRITICAL') {
+      return 'bg-[#CC0000] text-white border-[#CC0000] font-bold';
+    }
+    if (s === 'WARNING') {
+      return 'bg-[#E5E5E0] text-[#111111] border-[#111111] font-bold';
+    }
+    return 'bg-[#F9F9F7] text-[#525252] border-[#111111]';
   };
 
   return (
-    <div className="h-full flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 pb-8 select-none">
+      {/* Header Banner */}
+      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-100">Event Log</h2>
-          <p className="text-xs text-slate-500">{filtered.length} / {events.length} events</p>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+            SECTION VIII • HISTORICAL ARCHIVE
+          </span>
+          <h2 className="font-serif font-black text-2xl text-[#111111] tracking-tight">
+            System Chronicle & Event Register
+          </h2>
+          <p className="font-serif italic text-xs text-[#525252] mt-0.5">
+            Immutable audit log of dispensing runs, sensor transitions, stepper actuations, and fault incidents ({filtered.length} of {events.length} listed).
+          </p>
         </div>
-        <button onClick={clearEvents} className="btn-danger flex items-center gap-2 text-xs">
-          <Trash2 size={12} /> Clear All
+
+        <button
+          onClick={clearEvents}
+          className="btn-danger flex items-center gap-2"
+        >
+          <Trash2 size={13} />
+          <span>EXPUNGE ARCHIVE</span>
         </button>
       </div>
 
-      <div className="panel-card">
-        <div className="flex items-center gap-3 flex-wrap">
-          <Filter size={14} className="text-slate-500" />
-          <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value as EventSeverity | '')}
-            className="bg-panel-700 border border-panel-600 rounded px-2 py-1 text-xs text-slate-200 focus:border-blue-500 outline-none font-mono">
-            <option value="">All Severities</option>
-            {['INFO', 'WARNING', 'ERROR', 'CRITICAL'].map((s) => <option key={s}>{s}</option>)}
-          </select>
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-panel-700 border border-panel-600 rounded px-2 py-1 text-xs text-slate-200 focus:border-blue-500 outline-none font-mono">
-            <option value="">All Types</option>
-            {['DOSE_DISPENSED','DOSE_FAILED','MOTOR_MOVEMENT','REFILL','JAM','EMERGENCY_STOP','RESET','FAULT_RECOVERY','SYSTEM_STARTUP','LOW_INVENTORY'].map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-          {(severityFilter || typeFilter) && (
-            <button onClick={() => { setSeverityFilter(''); setTypeFilter(''); }} className="text-xs text-slate-400 hover:text-slate-200">Clear filters</button>
-          )}
+      {/* Query & Filter Toolbar */}
+      <div className="bg-white border border-[#111111] p-3 hard-shadow-hover flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div className="flex items-center gap-1.5 text-[#111111] font-bold uppercase">
+          <Filter size={14} className="text-[#CC0000]" />
+          <span>ARCHIVE FILTERS:</span>
         </div>
+
+        <select
+          value={severityFilter}
+          onChange={(e) => setSeverityFilter(e.target.value as EventSeverity | '')}
+          className="input-newsprint py-1 px-2.5 text-xs cursor-pointer"
+        >
+          <option value="">All Severity Classes</option>
+          {['INFO', 'WARNING', 'ERROR', 'CRITICAL'].map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+          className="input-newsprint py-1 px-2.5 text-xs cursor-pointer"
+        >
+          <option value="">All Event Classifications</option>
+          {[
+            'DOSE_DISPENSED',
+            'DOSE_FAILED',
+            'MOTOR_MOVEMENT',
+            'REFILL',
+            'JAM',
+            'EMERGENCY_STOP',
+            'RESET',
+            'FAULT_RECOVERY',
+            'SYSTEM_STARTUP',
+            'LOW_INVENTORY',
+          ].map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+
+        {(severityFilter || typeFilter) && (
+          <button
+            onClick={() => {
+              setSeverityFilter('');
+              setTypeFilter('');
+            }}
+            className="btn-ghost py-1 px-3 text-[11px]"
+          >
+            CLEAR FILTERS
+          </button>
+        )}
       </div>
 
-      <div className="panel-card flex-1 overflow-auto">
-        <table className="w-full text-xs">
+      {/* Gazette Event Table */}
+      <div className="bg-white border border-[#111111] overflow-x-auto hard-shadow-hover">
+        <table className="w-full text-xs font-mono border-collapse">
           <thead>
-            <tr className="border-b border-panel-600">
-              {['', 'Timestamp', 'Type', 'Description', 'Severity', 'Status'].map((h) => (
-                <th key={h} className="text-left label-mono py-2 px-2">{h}</th>
-              ))}
+            <tr className="bg-[#F9F9F7] border-b-2 border-[#111111] text-[#111111]">
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111] w-24">
+                TIMESTAMP
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111] w-40">
+                EVENT VECTOR
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                HISTORICAL RECORD
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111] w-24">
+                SEVERITY
+              </th>
+              <th className="py-2.5 px-3 text-center font-bold uppercase tracking-widest w-20">
+                OUTCOME
+              </th>
             </tr>
           </thead>
           <tbody>
-            {filtered.map((event) => (
-              <tr key={event.id} className="border-b border-panel-700 hover:bg-panel-700/30">
-                <td className="py-2 px-2">{severityIcon(event.severity)}</td>
-                <td className="py-2 px-2 font-mono text-slate-500">{new Date(event.timestamp).toLocaleTimeString('en-US', { hour12: false })}</td>
-                <td className="py-2 px-2 font-mono text-slate-400 text-[10px]">{event.type}</td>
-                <td className="py-2 px-2 text-slate-300 max-w-xs truncate">{event.description}</td>
-                <td className="py-2 px-2"><span className={`status-indicator border ${severityBadge(event.severity)}`}>{event.severity}</span></td>
-                <td className="py-2 px-2"><span className={`font-mono ${
-                  event.status === 'FAILED' ? 'text-red-400' : event.status === 'OK' ? 'text-green-400' : 'text-slate-400'
-                }`}>{event.status}</span></td>
-              </tr>
-            ))}
+            {filtered.map((event) => {
+              const isError = event.severity === 'ERROR' || event.severity === 'CRITICAL';
+
+              return (
+                <tr
+                  key={event.id}
+                  className={`border-b border-[#E5E5E0] hover:bg-[#F9F9F7] transition-colors ${
+                    isError ? 'bg-[#CC0000]/5' : ''
+                  }`}
+                >
+                  <td className="py-2.5 px-3 border-r border-[#E5E5E0] font-bold text-[#111111]">
+                    {new Date(event.timestamp).toLocaleTimeString('en-US', { hour12: false })}
+                  </td>
+                  <td className="py-2.5 px-3 border-r border-[#E5E5E0] text-[11px] text-[#525252]">
+                    {event.type}
+                  </td>
+                  <td className="py-2.5 px-3 border-r border-[#E5E5E0] font-serif text-sm text-[#111111]">
+                    {event.description}
+                  </td>
+                  <td className="py-2.5 px-3 border-r border-[#E5E5E0]">
+                    <span
+                      className={`inline-block px-2 py-0.5 border text-[10px] font-mono tracking-wider ${severityBadge(
+                        event.severity
+                      )}`}
+                    >
+                      {event.severity}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3 text-center font-bold">
+                    <span
+                      className={
+                        event.status === 'FAILED'
+                          ? 'text-[#CC0000]'
+                          : event.status === 'OK'
+                          ? 'text-[#111111]'
+                          : 'text-[#737373]'
+                      }
+                    >
+                      {event.status}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-        {filtered.length === 0 && <div className="text-center py-12 text-slate-500 text-sm">No events match filters</div>}
+
+        {filtered.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-[#737373] gap-2">
+            <BookOpen size={32} />
+            <p className="font-serif italic text-sm">No historical incidents recorded matching parameters</p>
+          </div>
+        )}
       </div>
     </div>
   );

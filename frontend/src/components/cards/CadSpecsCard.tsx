@@ -1,53 +1,54 @@
 import { useSimulationStore } from '../../stores/simulationStore';
-import { Settings } from 'lucide-react';
+import { Compass } from 'lucide-react';
 
 export function CadSpecsCard() {
   const dispenserType = useSimulationStore((s) => s.dispenserType);
-
   const isCapsule = dispenserType === 'CAPSULE';
 
   return (
-    <div className="panel-card flex flex-col gap-2 font-mono text-xs">
-      <div className="flex items-center justify-between border-b border-panel-700 pb-1.5">
-        <div className="flex items-center gap-1.5 text-blue-400 font-bold">
-          <Settings size={13} />
-          <span>CAD SPECS (120mm)</span>
+    <div className="bg-white border border-[#111111] p-4 flex flex-col gap-2.5 select-none hard-shadow-hover">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-[#111111] pb-2">
+        <div className="flex items-center gap-2">
+          <Compass size={14} className="text-[#111111]" />
+          <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+            BLUEPRINT SPEC: 120MM
+          </span>
         </div>
-        <span className="text-[10px] text-slate-400 bg-panel-900 px-1.5 py-0.5 rounded border border-panel-700">
-          3D PRINTABLE
+        <span className="text-[10px] font-mono font-bold text-[#111111] border border-[#111111] px-1.5 py-0.2 bg-[#F9F9F7]">
+          PLA / PETG
         </span>
       </div>
 
-      <div className="space-y-1 text-slate-300">
-        <div className="flex justify-between">
-          <span className="text-slate-500">DISC DIA:</span>
-          <span className="text-slate-200">120 mm</span>
+      {/* Specifications Ledger */}
+      <div className="space-y-1.5 text-xs font-mono">
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">DISC DIAMETER</span>
+          <span className="font-bold text-[#111111]">120.0 mm</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">COMPARTMENTS:</span>
-          <span className="text-slate-200">10 (36°/step)</span>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">RADIAL SLOTS</span>
+          <span className="font-bold text-[#111111]">10 (36° / Step)</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">COMPARTMENT Ø:</span>
-          <span className="text-slate-200">9 mm</span>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">COMPARTMENT Ø</span>
+          <span className="font-bold text-[#111111]">9.0 mm</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">POCKET DIM:</span>
-          <span className="text-amber-400 font-bold">
-            10mm × {isCapsule ? '8mm' : '6mm'}
-          </span>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">POCKET GEOMETRY</span>
+          <span className="font-bold text-[#111111]">10mm × {isCapsule ? '8mm' : '6mm'}</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">OUTLET GATE:</span>
-          <span className="text-green-400 font-bold">12 mm</span>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">DISPENSE OUTLET</span>
+          <span className="font-bold text-[#111111]">12.0 mm (Gravity)</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">ACTUATOR:</span>
-          <span className="text-blue-300">NEMA 17 Stepper</span>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">ACTUATOR MOTOR</span>
+          <span className="font-bold text-[#111111]">NEMA 17 Stepper</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-slate-500">MATERIAL:</span>
-          <span className="text-purple-300">PLA / PETG / ABS</span>
+        <div className="flex justify-between items-baseline">
+          <span className="text-[#737373]">TOLERANCE FIT</span>
+          <span className="font-bold text-[#111111]">± 0.20 mm</span>
         </div>
       </div>
     </div>

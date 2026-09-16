@@ -1,15 +1,20 @@
 import { useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { Plus, Edit2, Trash2, Pill } from 'lucide-react';
+import { Plus, Edit2, Trash2, Pill, CheckSquare, Square } from 'lucide-react';
 import { useSimulation } from '../hooks/useSimulation';
 import type { Medicine } from '../types';
 
 const TABLET_TYPES = ['round', 'oval', 'capsule', 'oblong'];
-const COLORS = ['#4ade80', '#60a5fa', '#f472b6', '#fb923c', '#a78bfa', '#34d399', '#fbbf24'];
+const COLORS = ['#111111', '#CC0000', '#525252', '#737373', '#A3A3A3', '#D4D4D0'];
 
 const emptyForm = (): Omit<Medicine, 'id'> => ({
-  name: '', dosage: 1, unit: 'tablet', tabletType: 'round',
-  color: '#4ade80', lowStockThreshold: 3, active: true,
+  name: '',
+  dosage: 1,
+  unit: 'tablet',
+  tabletType: 'round',
+  color: '#111111',
+  lowStockThreshold: 3,
+  active: true,
 });
 
 export function MedicinesPage() {
@@ -25,120 +30,254 @@ export function MedicinesPage() {
     } else {
       addMedicine({ id: uuidv4(), ...form });
     }
-    setShowForm(false); setEditing(null); setForm(emptyForm());
+    setShowForm(false);
+    setEditing(null);
+    setForm(emptyForm());
   };
 
   const handleEdit = (med: Medicine) => {
     setEditing(med);
-    setForm({ name: med.name, dosage: med.dosage, unit: med.unit, tabletType: med.tabletType, color: med.color, lowStockThreshold: med.lowStockThreshold, active: med.active });
+    setForm({
+      name: med.name,
+      dosage: med.dosage,
+      unit: med.unit,
+      tabletType: med.tabletType,
+      color: med.color,
+      lowStockThreshold: med.lowStockThreshold,
+      active: med.active,
+    });
     setShowForm(true);
   };
 
   return (
-    <div className="h-full flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+    <div className="space-y-4 pb-8 select-none">
+      {/* Page Header */}
+      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-100">Medicine Management</h2>
-          <p className="text-xs text-slate-500">{medicines.length} medicines registered</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+              SECTION IV • FORMULARY ARCHIVE
+            </span>
+          </div>
+          <h2 className="font-serif font-black text-2xl text-[#111111] tracking-tight">
+            Pharmaceutical Formulary & Registry
+          </h2>
+          <p className="font-serif italic text-xs text-[#525252] mt-0.5">
+            Prescription registry, dose specifications, and single-unit dimensional calibrations ({medicines.length} verified listings).
+          </p>
         </div>
-        <button onClick={() => { setEditing(null); setForm(emptyForm()); setShowForm(true); }} className="btn-primary flex items-center gap-2">
-          <Plus size={14} /> Add Medicine
+
+        <button
+          onClick={() => {
+            setEditing(null);
+            setForm(emptyForm());
+            setShowForm(!showForm);
+          }}
+          className="btn-primary flex items-center gap-2"
+        >
+          <Plus size={14} />
+          <span>{showForm ? 'CLOSE REGISTRATION' : 'REGISTER MEDICINE'}</span>
         </button>
       </div>
 
+      {/* Registration Form Modal / Panel */}
       {showForm && (
-        <div className="panel-card">
-          <h3 className="text-sm font-bold text-slate-200 mb-3">{editing ? 'Edit Medicine' : 'New Medicine'}</h3>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-3">
-            <div className="col-span-2">
-              <label className="label-mono block mb-1">Name *</label>
-              <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full bg-panel-700 border border-panel-600 rounded px-3 py-2 text-sm text-slate-200 focus:border-blue-500 outline-none"
-                placeholder="Medicine name" />
+        <div className="bg-white border border-[#111111] p-5 hard-shadow-hover">
+          <div className="flex items-center justify-between border-b border-[#111111] pb-2 mb-4">
+            <h3 className="font-serif font-bold text-sm uppercase tracking-widest text-[#111111]">
+              {editing ? 'EDIT FORMULARY ENTRY' : 'NEW REGISTRATION DOSSIER'}
+            </h3>
+            <span className="font-mono text-[10px] text-[#737373] uppercase">MANDATORY CALIBRATION</span>
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div className="md:col-span-2">
+              <label className="label-mono block mb-1">Pharmaceutical Designation *</label>
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="input-newsprint w-full"
+                placeholder="e.g. Paracetamol 500mg"
+              />
             </div>
+
             <div>
-              <label className="label-mono block mb-1">Dosage</label>
-              <input type="number" min={0.5} step={0.5} value={form.dosage}
+              <label className="label-mono block mb-1">Unit Dosage Quantity</label>
+              <input
+                type="number"
+                min={0.5}
+                step={0.5}
+                value={form.dosage}
                 onChange={(e) => setForm({ ...form, dosage: parseFloat(e.target.value) })}
-                className="w-full bg-panel-700 border border-panel-600 rounded px-3 py-2 text-sm text-slate-200 focus:border-blue-500 outline-none" />
+                className="input-newsprint w-full"
+              />
             </div>
+
             <div>
-              <label className="label-mono block mb-1">Tablet Type</label>
-              <select value={form.tabletType} onChange={(e) => setForm({ ...form, tabletType: e.target.value })}
-                className="w-full bg-panel-700 border border-panel-600 rounded px-3 py-2 text-sm text-slate-200 focus:border-blue-500 outline-none">
-                {TABLET_TYPES.map((t) => <option key={t}>{t}</option>)}
+              <label className="label-mono block mb-1">Pill Geometry Class</label>
+              <select
+                value={form.tabletType}
+                onChange={(e) => setForm({ ...form, tabletType: e.target.value })}
+                className="input-newsprint w-full cursor-pointer"
+              >
+                {TABLET_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {t.toUpperCase()}
+                  </option>
+                ))}
               </select>
             </div>
+
             <div>
-              <label className="label-mono block mb-1">Color</label>
-              <div className="flex gap-2 flex-wrap">
+              <label className="label-mono block mb-1.5">Swatch Registry Stamp</label>
+              <div className="flex gap-2 items-center pt-1">
                 {COLORS.map((c) => (
-                  <button type="button" key={c}
+                  <button
+                    type="button"
+                    key={c}
                     onClick={() => setForm({ ...form, color: c })}
-                    className={`w-6 h-6 rounded-full border-2 transition-transform ${
-                      form.color === c ? 'border-white scale-110' : 'border-transparent'
+                    className={`w-6 h-6 border transition-all ${
+                      form.color === c
+                        ? 'border-[#111111] ring-2 ring-[#CC0000] ring-offset-1'
+                        : 'border-[#111111]'
                     }`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
               </div>
             </div>
+
             <div>
-              <label className="label-mono block mb-1">Low Stock Threshold</label>
-              <input type="number" min={1} value={form.lowStockThreshold}
+              <label className="label-mono block mb-1">Low Stock Warning Threshold</label>
+              <input
+                type="number"
+                min={1}
+                value={form.lowStockThreshold}
                 onChange={(e) => setForm({ ...form, lowStockThreshold: parseInt(e.target.value) })}
-                className="w-full bg-panel-700 border border-panel-600 rounded px-3 py-2 text-sm text-slate-200 focus:border-blue-500 outline-none" />
+                className="input-newsprint w-full"
+              />
             </div>
-            <div className="col-span-2 flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-                <input type="checkbox" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} className="accent-blue-500" />
-                Active
+
+            <div className="md:col-span-2 flex items-center justify-between pt-3 border-t border-[#E5E5E0]">
+              <label className="flex items-center gap-2 cursor-pointer font-bold uppercase text-[#111111]">
+                <input
+                  type="checkbox"
+                  checked={form.active}
+                  onChange={(e) => setForm({ ...form, active: e.target.checked })}
+                  className="hidden"
+                />
+                {form.active ? <CheckSquare size={16} className="text-[#CC0000]" /> : <Square size={16} />}
+                <span>AUTHORIZE FOR AUTO-DISPENSE</span>
               </label>
-              <div className="ml-auto flex gap-2">
-                <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancel</button>
-                <button type="submit" className="btn-primary">{editing ? 'Update' : 'Add'}</button>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="btn-secondary"
+                >
+                  CANCEL
+                </button>
+                <button type="submit" className="btn-primary">
+                  {editing ? 'SAVE AMENDMENTS' : 'RECORD TO LEDGER'}
+                </button>
               </div>
             </div>
           </form>
         </div>
       )}
 
-      <div className="panel-card flex-1 overflow-auto">
-        <table className="w-full text-sm">
+      {/* Broadsheet Formulary Table */}
+      <div className="bg-white border border-[#111111] overflow-x-auto hard-shadow-hover">
+        <table className="w-full text-xs font-mono border-collapse">
           <thead>
-            <tr className="border-b border-panel-600">
-              {['Color', 'Name', 'Dosage', 'Type', 'Low Stock Threshold', 'Status', 'Actions'].map((h) => (
-                <th key={h} className="text-left label-mono py-2 px-2">{h}</th>
-              ))}
+            <tr className="bg-[#F9F9F7] border-b-2 border-[#111111] text-[#111111]">
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111] w-12">
+                SWATCH
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                PHARMACEUTICAL NAME
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                DOSAGE
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                POCKET FORM
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                MIN. THRESHOLD
+              </th>
+              <th className="py-2.5 px-3 text-left font-bold uppercase tracking-widest border-r border-[#111111]">
+                LEDGER STATUS
+              </th>
+              <th className="py-2.5 px-3 text-center font-bold uppercase tracking-widest w-24">
+                ACTIONS
+              </th>
             </tr>
           </thead>
           <tbody>
             {medicines.map((med) => (
-              <tr key={med.id} className="border-b border-panel-700 hover:bg-panel-700/30 transition-colors">
-                <td className="py-2 px-2"><div className="w-5 h-5 rounded-full" style={{ backgroundColor: med.color }} /></td>
-                <td className="py-2 px-2 font-medium text-slate-200">{med.name}</td>
-                <td className="py-2 px-2 font-mono text-slate-300">{med.dosage} {med.unit}</td>
-                <td className="py-2 px-2 text-slate-400">{med.tabletType}</td>
-                <td className="py-2 px-2 font-mono text-slate-400">{med.lowStockThreshold}</td>
-                <td className="py-2 px-2">
-                  <span className={`status-indicator border ${
-                    med.active ? 'bg-green-400/10 text-green-400 border-green-400/20' : 'bg-slate-700 text-slate-500 border-slate-600'
-                  }`}>{med.active ? 'ACTIVE' : 'INACTIVE'}</span>
+              <tr
+                key={med.id}
+                className="border-b border-[#E5E5E0] hover:bg-[#F9F9F7] transition-colors"
+              >
+                <td className="py-2.5 px-3 border-r border-[#E5E5E0]">
+                  <div
+                    className="w-4 h-4 border border-[#111111]"
+                    style={{ backgroundColor: med.color }}
+                  />
                 </td>
-                <td className="py-2 px-2">
-                  <div className="flex gap-2">
-                    <button onClick={() => handleEdit(med)} className="text-slate-400 hover:text-blue-400 transition-colors"><Edit2 size={14} /></button>
-                    <button onClick={() => removeMedicine(med.id)} className="text-slate-400 hover:text-red-400 transition-colors"><Trash2 size={14} /></button>
+                <td className="py-2.5 px-3 font-serif font-bold text-sm text-[#111111] border-r border-[#E5E5E0]">
+                  {med.name}
+                </td>
+                <td className="py-2.5 px-3 border-r border-[#E5E5E0]">
+                  {med.dosage} {med.unit.toUpperCase()}
+                </td>
+                <td className="py-2.5 px-3 uppercase border-r border-[#E5E5E0] text-[#525252]">
+                  {med.tabletType}
+                </td>
+                <td className="py-2.5 px-3 border-r border-[#E5E5E0] font-bold">
+                  {med.lowStockThreshold} UNITS
+                </td>
+                <td className="py-2.5 px-3 border-r border-[#E5E5E0]">
+                  <span
+                    className={`inline-block px-2 py-0.5 border text-[10px] font-bold uppercase tracking-wider ${
+                      med.active
+                        ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
+                        : 'bg-[#F5F5F5] text-[#737373] border-[#737373]'
+                    }`}
+                  >
+                    {med.active ? 'ACTIVE' : 'DE-LISTED'}
+                  </span>
+                </td>
+                <td className="py-2.5 px-3 text-center">
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      onClick={() => handleEdit(med)}
+                      className="text-[#111111] hover:text-[#CC0000] transition-colors"
+                      title="Edit formulary specification"
+                    >
+                      <Edit2 size={13} />
+                    </button>
+                    <button
+                      onClick={() => removeMedicine(med.id)}
+                      className="text-[#737373] hover:text-[#CC0000] transition-colors"
+                      title="Expunge from ledger"
+                    >
+                      <Trash2 size={13} />
+                    </button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+
         {medicines.length === 0 && (
-          <div className="flex flex-col items-center gap-2 py-12 text-slate-500">
-            <Pill size={36} />
-            <p className="text-sm">No medicines registered</p>
+          <div className="flex flex-col items-center justify-center py-16 text-[#737373] gap-2">
+            <Pill size={32} />
+            <p className="font-serif italic text-sm">No pharmaceuticals recorded in current ledger</p>
           </div>
         )}
       </div>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=block');
 
 @tailwind base;
 @tailwind components;
@@ -6,20 +6,18 @@
 
 @layer base {
   :root {
-    --surface: #dce3e9;
-    --surface-raised: #e8edf2;
-    --surface-shadow: #b8c3cc;
-    --surface-highlight: #ffffff;
-    --text-primary: #263442;
-    --text-muted: #71818f;
-    --accent: #2878b5;
-    --danger: #c94c59;
+    --bg: #F9F9F7;
+    --fg: #111111;
+    --muted: #E5E5E0;
+    --accent: #CC0000;
+    --border: #111111;
   }
 
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    border-radius: 0 !important;
   }
 
   html, body, #root {
@@ -29,80 +27,152 @@
   }
 
   body {
-    background-color: var(--surface);
-    color: var(--text-primary);
-    font-family: 'DM Sans', sans-serif;
+    background-color: #F9F9F7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' viewBox='0 0 4 4'%3E%3Cpath fill='%23111111' fill-opacity='0.035' d='M1 3h1v1H1V3zm2-2h1v1H3V1z'%3E%3C/path%3E%3C/svg%3E");
+    color: #111111;
+    font-family: 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Scrollbar styling */
+  /* Broadsheet Newspaper Scrollbars */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--surface);
+    background: #F9F9F7;
+    border-left: 1px solid #111111;
   }
   ::-webkit-scrollbar-thumb {
-    background: #b6c2cc;
-    border-radius: 3px;
+    background: #111111;
+    border-radius: 0;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #9eacb7;
+    background: #CC0000;
+  }
+}
+
+@layer utilities {
+  .sharp-corners {
+    border-radius: 0px !important;
+  }
+
+  .font-serif-headline {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .font-serif-body {
+    font-family: 'Lora', Georgia, serif;
+  }
+
+  .newsprint-texture {
+    position: relative;
+  }
+
+  .newsprint-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(0deg, transparent 98%, rgba(17, 17, 17, 0.03) 100%),
+      linear-gradient(90deg, transparent 98%, rgba(17, 17, 17, 0.03) 100%);
+    background-size: 4px 4px;
+    pointer-events: none;
+    opacity: 0.7;
+    z-index: 1;
+  }
+
+  .hard-shadow-hover {
+    transition: box-shadow 0.15s ease-out, transform 0.15s ease-out;
+  }
+
+  .hard-shadow-hover:hover {
+    box-shadow: 4px 4px 0px 0px #111111;
+    transform: translate(-2px, -2px);
+  }
+
+  .masthead-double-rule {
+    border-top: 3px solid #111111;
+    border-bottom: 1px solid #111111;
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+
+  .masthead-sub-rule {
+    border-top: 1px solid #111111;
+    border-bottom: 1px solid #111111;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+
+  .drop-cap::first-letter {
+    float: left;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.15rem;
+    color: #111111;
+    font-weight: 900;
+  }
+
+  .ornament {
+    letter-spacing: 0.75em;
+    text-align: center;
+    color: #737373;
+    font-family: 'Playfair Display', Georgia, serif;
   }
 }
 
 @layer components {
+  /* Newsprint standard card */
   .panel-card {
-    @apply bg-panel-800 rounded-lg p-4;
-    border: 1px solid rgba(255, 255, 255, 0.56);
-    box-shadow: 7px 7px 14px var(--surface-shadow), -7px -7px 14px var(--surface-highlight);
+    @apply bg-[#F9F9F7] border border-[#111111] p-5 relative transition-all duration-150;
+  }
+
+  .panel-card-white {
+    @apply bg-white border border-[#111111] p-5 relative transition-all duration-150;
   }
 
   .status-indicator {
-    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium font-mono;
+    @apply inline-flex items-center gap-2 px-2.5 py-1 bg-white border border-[#111111] text-xs font-mono font-bold uppercase tracking-widest text-[#111111];
+  }
+
+  /* Buttons */
+  .btn-base {
+    @apply px-4 py-2 border border-[#111111] text-xs font-bold uppercase tracking-widest transition-all duration-150 ease-out flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed min-h-[40px];
   }
 
   .btn-primary {
-    @apply px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: 4px 4px 8px var(--surface-shadow), -4px -4px 8px var(--surface-highlight);
-  }
-
-  .btn-danger {
-    @apply px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: 4px 4px 8px var(--surface-shadow), -4px -4px 8px var(--surface-highlight);
-  }
-
-  .btn-success {
-    @apply px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: 4px 4px 8px var(--surface-shadow), -4px -4px 8px var(--surface-highlight);
+    @apply btn-base bg-[#111111] text-[#F9F9F7] hover:bg-white hover:text-[#111111] hover:border-[#111111] active:translate-x-[1px] active:translate-y-[1px];
   }
 
   .btn-secondary {
-    @apply px-4 py-2 bg-slate-700 text-slate-200 rounded-md text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: 4px 4px 8px var(--surface-shadow), -4px -4px 8px var(--surface-highlight);
+    @apply btn-base border border-[#111111] bg-transparent text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7] active:translate-x-[1px] active:translate-y-[1px];
   }
 
-  .btn-warning {
-    @apply px-4 py-2 bg-yellow-600 text-white rounded-md text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-    box-shadow: 4px 4px 8px var(--surface-shadow), -4px -4px 8px var(--surface-highlight);
+  .btn-outline {
+    @apply btn-base bg-white border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7] active:translate-x-[1px] active:translate-y-[1px];
   }
 
-  .btn-primary:hover, .btn-danger:hover, .btn-success:hover, .btn-secondary:hover, .btn-warning:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.04);
+  .btn-danger {
+    @apply btn-base bg-[#CC0000] border border-[#CC0000] text-white hover:bg-white hover:text-[#CC0000] active:translate-x-[1px] active:translate-y-[1px];
   }
 
-  .btn-primary:active, .btn-danger:active, .btn-success:active, .btn-secondary:active, .btn-warning:active {
-    transform: translateY(1px);
-    box-shadow: inset 3px 3px 6px rgba(93, 108, 120, 0.28), inset -3px -3px 6px rgba(255, 255, 255, 0.62);
+  .btn-ghost {
+    @apply btn-base border border-transparent bg-transparent text-[#111111] hover:bg-[#E5E5E0] active:translate-x-[1px] active:translate-y-[1px];
   }
 
   .label-mono {
-    @apply text-xs font-mono uppercase tracking-wider text-slate-400;
+    @apply text-xs font-mono font-bold uppercase tracking-widest text-[#525252];
   }
 
   .value-display {
-    @apply text-sm font-mono font-medium text-slate-100;
+    @apply text-xl font-bold font-mono text-[#111111];
+  }
+
+  /* Form inputs in newsprint style */
+  .input-newsprint {
+    @apply border-b-2 border-[#111111] bg-transparent px-3 py-2 font-mono text-sm text-[#111111] placeholder:text-[#A3A3A3] focus-visible:bg-[#F0F0EE] focus-visible:outline-none transition-colors;
   }
 }

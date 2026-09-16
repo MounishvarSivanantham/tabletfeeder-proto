@@ -5,49 +5,61 @@ export function FaultInjector() {
   const { injectFault, clearFaults, faults } = useSimulation();
 
   const faultButtons = [
-    { key: 'jam' as const, label: 'Simulate Jam', icon: Package, active: faults.jamFault, activeColor: 'text-red-400' },
-    { key: 'sensor' as const, label: 'Simulate Sensor Failure', icon: Radio, active: faults.sensorFault, activeColor: 'text-red-400' },
-    { key: 'motor' as const, label: 'Simulate Motor Failure', icon: Cpu, active: faults.motorFault, activeColor: 'text-red-400' },
-    { key: 'missedDetection' as const, label: 'Simulate Missed Detection', icon: Zap, active: faults.missedDetectionFault, activeColor: 'text-yellow-400' },
-    { key: 'multipleTablets' as const, label: 'Simulate Multiple Tablets', icon: AlertTriangle, active: faults.multipleTabletFault, activeColor: 'text-red-500' },
+    { key: 'jam' as const, label: 'Mechanical Jam', icon: Package, active: faults.jamFault },
+    { key: 'sensor' as const, label: 'Sensor Dropout', icon: Radio, active: faults.sensorFault },
+    { key: 'motor' as const, label: 'Stepper Stall', icon: Cpu, active: faults.motorFault },
+    { key: 'missedDetection' as const, label: 'Missed Detection', icon: Zap, active: faults.missedDetectionFault },
+    { key: 'multipleTablets' as const, label: 'Multi-Tablet Feed', icon: AlertTriangle, active: faults.multipleTabletFault },
   ];
 
   const anyFault = Object.values(faults).some(Boolean);
 
   return (
-    <div className="panel-card">
-      <div className="flex items-center gap-2 mb-3">
-        <AlertTriangle size={14} className="text-yellow-400" />
-        <span className="text-sm font-medium text-yellow-400">Fault Injection</span>
+    <div className="bg-white border border-[#111111] p-4 select-none hard-shadow-hover">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-[#111111] pb-2 mb-3">
+        <div className="flex items-center gap-1.5">
+          <AlertTriangle size={14} className="text-[#CC0000]" />
+          <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+            HAZARD INJECTION
+          </span>
+        </div>
         {anyFault && (
-          <span className="ml-auto text-xs bg-red-600/20 text-red-400 border border-red-600/30 px-2 py-0.5 rounded font-mono">FAULTS ACTIVE</span>
+          <span className="font-mono text-[10px] font-bold bg-[#CC0000] text-white px-2 py-0.5 animate-pulse">
+            FAULT ENGAGED
+          </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2">
-        {faultButtons.map(({ key, label, icon: Icon, active, activeColor }) => (
+      {/* Toggles */}
+      <div className="grid grid-cols-1 gap-1.5">
+        {faultButtons.map(({ key, label, icon: Icon, active }) => (
           <button
             key={key}
             onClick={() => injectFault(key)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium border transition-colors ${
+            className={`flex items-center justify-between px-3 py-2 border text-xs font-mono font-bold uppercase tracking-wider transition-all ${
               active
-                ? `${activeColor} bg-red-600/10 border-red-600/30`
-                : 'text-slate-400 border-panel-600 hover:border-yellow-600/40 hover:text-yellow-400'
+                ? 'bg-[#CC0000] border-[#CC0000] text-white'
+                : 'bg-[#F9F9F7] border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white'
             }`}
           >
-            <Icon size={12} />
-            {label}
-            {active && <span className="ml-auto">● ACTIVE</span>}
+            <div className="flex items-center gap-2">
+              <Icon size={13} />
+              <span>{label}</span>
+            </div>
+            <span className="text-[10px]">{active ? 'ACTIVE' : 'SIMULATE'}</span>
           </button>
         ))}
       </div>
 
+      {/* Clear Faults */}
       <button
         onClick={clearFaults}
         disabled={!anyFault}
-        className="flex items-center gap-2 mt-3 w-full justify-center px-3 py-2 rounded-md text-xs font-medium border border-green-600/30 text-green-400 hover:bg-green-600/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        className="btn-secondary w-full mt-3 flex items-center justify-center gap-2 text-xs"
       >
-        <XCircle size={12} /> Clear All Faults
+        <XCircle size={13} />
+        <span>CLEAR ALL HAZARDS</span>
       </button>
     </div>
   );

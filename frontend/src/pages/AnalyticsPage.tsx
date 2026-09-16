@@ -2,30 +2,37 @@ import { useMemo } from 'react';
 import { useSimulation } from '../hooks/useSimulation';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 import { StatusCard } from '../components/cards/StatusCard';
-import { TrendingUp, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
+import { TrendingUp, CheckCircle, AlertOctagon, BarChart2 } from 'lucide-react';
 
-const CHART_COLORS = ['#3b82f6', '#22c55e', '#f472b6', '#fb923c', '#a78bfa'];
+const MONOCHROME_CHART_COLORS = ['#111111', '#525252', '#737373', '#A3A3A3', '#D4D4D0'];
 
 export function AnalyticsPage() {
   const { events, medicines, slots, totalDispensed, totalFailed } = useSimulation();
 
-  const faultEvents = useMemo(() => events.filter((e) => e.severity === 'ERROR' || e.severity === 'CRITICAL'), [events]);
+  const faultEvents = useMemo(
+    () => events.filter((e) => e.severity === 'ERROR' || e.severity === 'CRITICAL'),
+    [events]
+  );
 
   const byMedicine = useMemo(() => {
     const counts: Record<string, number> = {};
-    events.filter((e) => e.type === 'DOSE_DISPENSED' && e.medicineId).forEach((e) => {
-      counts[e.medicineId!] = (counts[e.medicineId!] ?? 0) + 1;
-    });
-    return medicines.map((m, i) => ({
-      name: m.name.replace('Medicine ', 'Med. '),
-      count: counts[m.id] ?? 0,
-      color: CHART_COLORS[i % CHART_COLORS.length],
-    })).sort((a, b) => b.count - a.count);
+    events
+      .filter((e) => e.type === 'DOSE_DISPENSED' && e.medicineId)
+      .forEach((e) => {
+        counts[e.medicineId!] = (counts[e.medicineId!] ?? 0) + 1;
+      });
+    return medicines
+      .map((m, i) => ({
+        name: m.name.replace('Medicine ', 'Med. '),
+        count: counts[m.id] ?? 0,
+        color: MONOCHROME_CHART_COLORS[i % MONOCHROME_CHART_COLORS.length],
+      }))
+      .sort((a, b) => b.count - a.count);
   }, [events, medicines]);
 
   const pieData = [
-    { name: 'Successful', value: totalDispensed, color: '#22c55e' },
-    { name: 'Failed', value: totalFailed, color: '#ef4444' },
+    { name: 'Successful', value: totalDispensed, color: '#111111' },
+    { name: 'Drop Faults', value: totalFailed, color: '#CC0000' },
   ].filter((d) => d.value > 0);
 
   const inventoryData = slots.map((s) => ({
@@ -34,64 +41,217 @@ export function AnalyticsPage() {
     used: s.capacity - s.quantity,
   }));
 
-  const successRate = totalDispensed + totalFailed > 0
-    ? Math.round((totalDispensed / (totalDispensed + totalFailed)) * 100)
-    : 100;
+  const successRate =
+    totalDispensed + totalFailed > 0
+      ? Math.round((totalDispensed / (totalDispensed + totalFailed)) * 100)
+      : 100;
 
   return (
-    <div className="h-full flex flex-col gap-4 overflow-y-auto">
-      <div>
-        <h2 className="text-lg font-bold text-slate-100">Analytics</h2>
-        <p className="text-xs text-slate-500">Real-time simulation statistics</p>
-      </div>
-      <div className="grid grid-cols-4 gap-3">
-        <StatusCard title="TOTAL DISPENSED" value={totalDispensed} icon={<CheckCircle size={18} />} color="green" />
-        <StatusCard title="FAILED" value={totalFailed} icon={<XCircle size={18} />} color={totalFailed > 0 ? 'red' : 'default'} />
-        <StatusCard title="SUCCESS RATE" value={`${successRate}%`} icon={<TrendingUp size={18} />} color="cyan" />
-        <StatusCard title="FAULT EVENTS" value={faultEvents.length} icon={<AlertTriangle size={18} />} color={faultEvents.length > 0 ? 'yellow' : 'default'} />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div className="panel-card">
-          <div className="label-mono mb-3">Dispenses by Medicine</div>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={byMedicine} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'monospace' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 6, fontSize: 11 }} />
-              <Bar dataKey="count" radius={[3, 3, 0, 0]}>
-                {byMedicine.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+    <div className="space-y-4 pb-8 select-none">
+      {/* Header Banner */}
+      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+            SECTION IX • STATISTICAL AUDIT
+          </span>
+          <h2 className="font-serif font-black text-2xl text-[#111111] tracking-tight">
+            Performance Ledger & Actuation Yield
+          </h2>
+          <p className="font-serif italic text-xs text-[#525252] mt-0.5">
+            Operational yield, dispensation reliability ratios, and radial compartment turnover audit.
+          </p>
         </div>
-        <div className="panel-card">
-          <div className="label-mono mb-3">Success / Failure Ratio</div>
-          {pieData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={pieData} cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                  {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
-                </Pie>
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontFamily: 'monospace', color: '#94a3b8' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 6, fontSize: 11 }} />
-              </PieChart>
+
+        <div className="flex items-center gap-2 font-mono text-xs border border-[#111111] px-3 py-1.5 bg-[#F9F9F7]">
+          <BarChart2 size={14} className="text-[#CC0000]" />
+          <span className="font-bold text-[#111111]">CONTINUOUS TELEMETRY AUDIT</span>
+        </div>
+      </div>
+
+      {/* 4 Stat Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <StatusCard
+          title="TOTAL DISPENSED"
+          value={totalDispensed}
+          subtitle="All confirmed delivery cycles"
+          icon={<CheckCircle size={18} />}
+          color="default"
+        />
+        <StatusCard
+          title="ACTUATION FAULTS"
+          value={totalFailed}
+          subtitle="Interrupted drop sequences"
+          icon={<AlertOctagon size={18} />}
+          color={totalFailed > 0 ? 'red' : 'default'}
+        />
+        <StatusCard
+          title="DELIVERY YIELD"
+          value={`${successRate}%`}
+          subtitle="Continuous single-drop fidelity"
+          icon={<TrendingUp size={18} />}
+          color="blue"
+        />
+        <StatusCard
+          title="HAZARD INCIDENTS"
+          value={faultEvents.length}
+          subtitle="System diagnostic events"
+          icon={<AlertOctagon size={18} />}
+          color={faultEvents.length > 0 ? 'yellow' : 'default'}
+        />
+      </div>
+
+      {/* Main Analytics Charts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Dispenses by Medicine */}
+        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
+            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+              FIG. 4.1: DISPENSING VOLUME BY PHARMACEUTICAL
+            </span>
+            <span className="font-mono text-[10px] text-[#737373]">ITEM REGISTER</span>
+          </div>
+
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={byMedicine} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: '#111111', fontSize: 10, fontWeight: 700, fontFamily: 'monospace' }}
+                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                />
+                <YAxis
+                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
+                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#F9F9F7',
+                    border: '1px solid #111111',
+                    borderRadius: 0,
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    fontFamily: 'monospace',
+                    boxShadow: '3px 3px 0px 0px #111111',
+                  }}
+                />
+                <Bar dataKey="count" stroke="#111111" strokeWidth={1}>
+                  {byMedicine.map((entry, i) => (
+                    <Cell key={i} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Success / Failure Ratio */}
+        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
+            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+              FIG. 4.2: SUCCESSFUL VS FAULT RATIO
+            </span>
+            <span className="font-mono text-[10px] text-[#737373]">BREAKDOWN</span>
+          </div>
+
+          {pieData.length > 0 ? (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={75}
+                    paddingAngle={2}
+                    dataKey="value"
+                    stroke="#111111"
+                    strokeWidth={1}
+                  >
+                    {pieData.map((entry, i) => (
+                      <Cell key={i} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Legend
+                    wrapperStyle={{
+                      fontSize: 11,
+                      fontFamily: 'monospace',
+                      fontWeight: 700,
+                      color: '#111111',
+                    }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#F9F9F7',
+                      border: '1px solid #111111',
+                      borderRadius: 0,
+                      fontSize: 12,
+                      fontWeight: 'bold',
+                      fontFamily: 'monospace',
+                      boxShadow: '3px 3px 0px 0px #111111',
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           ) : (
-            <div className="h-48 flex items-center justify-center text-slate-600 text-sm">No dispense data yet — run a dispense sequence</div>
+            <div className="h-64 flex items-center justify-center font-serif italic text-sm text-[#737373]">
+              Awaiting dispense sequence execution to render yield ratio.
+            </div>
           )}
         </div>
-        <div className="panel-card col-span-2">
-          <div className="label-mono mb-3">Slot Inventory — Remaining vs Used</div>
-          <ResponsiveContainer width="100%" height={160}>
-            <BarChart data={inventoryData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-              <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'monospace' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: 6, fontSize: 11 }} />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#94a3b8' }} />
-              <Bar dataKey="remaining" name="Remaining" fill="#3b82f6" stackId="a" />
-              <Bar dataKey="used" name="Used" fill="#334155" stackId="a" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+
+        {/* Remaining vs Used Stacked Bar */}
+        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover col-span-1 md:col-span-2 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
+            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+              FIG. 4.3: RADIAL COMPARTMENT CONSUMPTION (REMAINING VS USED)
+            </span>
+            <span className="font-mono text-[10px] text-[#737373]">10 COLUMNS</span>
+          </div>
+
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={inventoryData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
+                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                />
+                <YAxis
+                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
+                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#F9F9F7',
+                    border: '1px solid #111111',
+                    borderRadius: 0,
+                    fontSize: 12,
+                    fontWeight: 'bold',
+                    fontFamily: 'monospace',
+                    boxShadow: '3px 3px 0px 0px #111111',
+                  }}
+                />
+                <Legend
+                  wrapperStyle={{
+                    fontSize: 11,
+                    fontFamily: 'monospace',
+                    fontWeight: 700,
+                    color: '#111111',
+                  }}
+                />
+                <Bar dataKey="remaining" name="In Storage" fill="#111111" stackId="a" stroke="#111111" />
+                <Bar dataKey="used" name="Dispensed" fill="#E5E5E0" stackId="a" stroke="#111111" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
     </div>

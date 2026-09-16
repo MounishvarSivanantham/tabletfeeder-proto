@@ -1,25 +1,25 @@
 import { useSimulation } from '../../hooks/useSimulation';
-import { OctagonX, RefreshCcw } from 'lucide-react';
+import { AlertOctagon, RotateCcw } from 'lucide-react';
 
 export function EmergencyStop() {
   const { emergencyStopActive, emergencyStop, resetSystem } = useSimulation();
 
   if (emergencyStopActive) {
     return (
-      <div className="flex flex-col items-center gap-2">
-        <div className="bg-red-600/20 border-2 border-red-500 rounded-lg px-4 py-2 text-center">
-          <div className="flex items-center gap-2 text-red-400 font-mono font-bold text-sm">
-            <OctagonX size={16} />
-            EMERGENCY STOP ACTIVE
+      <div className="flex items-center gap-3">
+        <div className="bg-[#CC0000] border border-[#111111] px-4 py-2 text-white">
+          <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-widest">
+            <AlertOctagon size={16} className="animate-pulse" />
+            <span>SYSTEM HALTED • E-STOP ENGAGED</span>
           </div>
-          <div className="text-xs text-red-300 mt-1">All operations halted</div>
         </div>
         <button
           onClick={() => resetSystem()}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-md text-sm font-medium transition-colors"
+          className="btn-primary"
+          title="Reset emergency halt and re-initialize system"
         >
-          <RefreshCcw size={14} />
-          RESET SYSTEM
+          <RotateCcw size={14} />
+          <span>RESET SYSTEM</span>
         </button>
       </div>
     );
@@ -28,11 +28,11 @@ export function EmergencyStop() {
   return (
     <button
       onClick={() => emergencyStop()}
-      className="flex items-center gap-2 px-4 py-2 bg-red-700 hover:bg-red-600 border-2 border-red-500 text-white rounded-md text-sm font-bold transition-colors shadow-lg shadow-red-900/50"
-      title="Emergency Stop — halts all operations immediately"
+      className="btn-danger flex items-center gap-2 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest"
+      title="Emergency Stop — halts all mechanism operations immediately"
     >
-      <OctagonX size={16} />
-      E-STOP
+      <AlertOctagon size={16} />
+      <span>EMERGENCY STOP</span>
     </button>
   );
 }
