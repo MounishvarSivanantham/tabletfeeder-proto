@@ -1,0 +1,26 @@
+{
+  "skill_name": "cad-simulation-creator",
+  "evals": [
+    {
+      "id": 1,
+      "name": "rotary-assembly-exploded-view",
+      "prompt": "Create a 3D digital twin of a 10-slot rotary tablet dispensing mechanism in React Three Fiber with an exploded-view slider and realistic PBR materials for 3D printed PETG and an acrylic lid.",
+      "expected_output": "A React Three Fiber assembly component decomposing the mechanism into physical layers (acrylic lid, rotary disc carousel, singulator pocket, base housing, collection tray, stepper motor), driving layer positions along separation vectors using an explodedView prop (0 to 1), with dynamic 3D annotations and PBR materials.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "stepper-kinematics-sensor-sync",
+      "prompt": "Implement the kinematic rotation logic for a NEMA 17 stepper motor driving a 10-compartment rotary disc in Three.js, including slot indexing calculation (36° steps), microstep interpolation, and an optical IR drop sensor trigger when the tablet falls into the discharge chute.",
+      "expected_output": "Kinematic calculation converting slot index (1-10) into angular target ((slot - 1) * 36°), smooth lerp interpolation in useFrame, and optical sensor state toggle triggered by the gravity drop sequence.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "cad-cutaway-and-tolerances",
+      "prompt": "Add a cross-section cutaway view to a cylindrical CAD feeder enclosure showing internal gravity chutes, ensuring 3D-printable tolerances (±0.2mm clearance, 35° funnel slope) and DoubleSide material rendering.",
+      "expected_output": "A Three.js partial geometry (such as cylinderGeometry with 270° thetaLength) or clipping plane, side={THREE.DoubleSide} material to prevent backface culling, with an internal funnel chute sloped at >= 30° to guarantee gravity clearing.",
+      "files": []
+    }
+  ]
+}

@@ -10,7 +10,7 @@ export class ScheduleController {
 
   async getById(req: Request, res: Response, next: NextFunction) {
     try {
-      const s = await this.service.findById(req.params.id);
+      const s = await this.service.findById(req.params.id as string);
       if (!s) return res.status(404).json({ error: 'Schedule not found' });
       res.json(s);
     } catch (e) { next(e); }
@@ -21,12 +21,12 @@ export class ScheduleController {
   }
 
   async update(req: Request, res: Response, next: NextFunction) {
-    try { res.json(await this.service.update(req.params.id, req.body)); } catch (e) { next(e); }
+    try { res.json(await this.service.update(req.params.id as string, req.body)); } catch (e) { next(e); }
   }
 
   async remove(req: Request, res: Response, next: NextFunction) {
     try {
-      await this.service.remove(req.params.id);
+      await this.service.remove(req.params.id as string);
       res.status(204).send();
     } catch (e) { next(e); }
   }

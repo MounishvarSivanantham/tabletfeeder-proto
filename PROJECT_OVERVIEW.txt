@@ -1,0 +1,198 @@
+SMART TABLET FEEDER
+Project Overview
+================
+
+PROJECT PURPOSE
+---------------
+Smart Tablet Feeder is a full-stack virtual prototype and control simulation
+for a rotary tablet-feeding device. Its browser interface lets a user observe
+and operate a simulated feeder, manage medicines and dose schedules, monitor
+inventory and sensors, review system events, and view dispensing analytics.
+
+The motor, sensors, rotary disc, dispensing sequence, and simulated clock run
+in software. Physical feeder hardware is not connected by the current
+application. This is a software prototype, not a production medical device or
+proof of physical dispensing behavior.
+
+MAIN FEATURES
+-------------
+- Dashboard with an overview of simulated system status.
+- Simulator and mechanism views for operating and visualizing the feeder.
+- Medicine catalogue and dose schedule management.
+- Ten-slot inventory model with refill and low-stock concepts.
+- Sensor and system-state monitoring, including simulated motor and faults.
+- Event history and dispensing analytics.
+- Automatic and manual modes, configurable simulation speed, and simulated
+  schedule triggering.
+- A 17-step dispensing sequence with safety checks for emergency stop, motor
+  fault, invalid or empty slot, jam, and sensor fault.
+- A hardware abstraction boundary with a simulation implementation intended
+  to allow future physical-device integration.
+
+USER INTERFACE
+--------------
+The React application is served by Vite and uses React Router. Its routes are:
+
+  /dashboard   System overview
+  /simulator   Simulation controls and dispensing workflow
+  /mechanism   Mechanism visualization
+  /medicines   Medicine catalogue
+  /schedule    Dose schedules
+  /inventory   Slot contents and inventory
+  /sensors     Sensor readings and simulated faults
+  /events      System event history
+  /analytics   Dispensing analytics
+  /settings    Simulation and application settings
+
+The simulation engine starts with the application and advances on animation
+frames. It synchronizes simulated time, motor position, sensors, system state,
+and events with a Zustand store. In automatic mode, enabled schedules are
+checked against simulated time and matching doses run one at a time. The
+frontend also uses Three.js and React Three Fiber for 3D views, Recharts for
+charts, Axios for API requests, and Lucide icons.
+
+SIMULATION MODEL
+----------------
+  SimulationEngine       Coordinates simulated time, system state, motor,
+                         sensors, and automatic schedule checks.
+  MotorSimulator         Models rotary motor movement and motor state.
+  SensorSimulator        Produces sensor readings and simulated fault states.
+  RotaryDisc             Converts between ten slot positions and angles.
+  DispensingSequencer    Defines the dispensing workflow and safety checks.
+  SimulationHardware     Implements the hardware interface with simulators.
+
+The dispensing workflow represents command validation, target selection,
+rotary positioning, tablet release and detection, inventory and event updates,
+and return to home. The current hardware adapter drives software simulators;
+it does not communicate with a physical device.
+
+BACKEND AND API
+---------------
+The backend is a TypeScript Express service. It exposes a health endpoint and
+REST endpoints for medicines, schedules, inventory, events, and simulation
+operations. Prisma provides database access.
+
+  GET    /api/health
+  GET    /api/medicines
+  GET    /api/medicines/:id
+  POST   /api/medicines
+  PUT    /api/medicines/:id
+  DELETE /api/medicines/:id
+  GET    /api/schedules
+  GET    /api/schedules/:id
+  POST   /api/schedules
+  PUT    /api/schedules/:id
+  DELETE /api/schedules/:id
+  GET    /api/inventory
+  POST   /api/inventory/refill
+  GET    /api/events
+  POST   /api/events
+  DELETE /api/events
+  POST   /api/simulation/dispense
+  POST   /api/simulation/home
+  POST   /api/simulation/reset
+  POST   /api/simulation/emergency-stop
+  GET    /api/simulation/analytics
+
+The frontend API client defaults to http://localhost:3001 and can be configured
+with VITE_API_URL. The backend defaults to port 3001 and accepts PORT. Its CORS
+configuration currently permits the Vite development origin
+http://localhost:5173.
+
+DATA MODEL
+----------
+The Prisma schema configures SQLite using DATABASE_URL. Main records include:
+
+  Medicine          Medicine metadata, dosage, tablet presentation, and stock
+                    threshold.
+  Slot              Numbered position, assigned medicine, quantity, capacity.
+  DoseSchedule      Medicine, slot, time, quantity, frequency, enabled state.
+  DispensingEvent   Recorded attempt, timestamp, quantity, outcome, and reason.
+  SystemEvent       Timestamped operational event with severity and status.
+
+The seed script creates three demo medicines, ten slots, four daily schedules,
+and an initial system event. It deletes existing dispensing events, schedules,
+slots, medicines, and system events before seeding. Do not run it against data
+you need to keep.
+
+TECHNOLOGY
+----------
+  Frontend:  React 18, TypeScript, Vite, React Router, Zustand, Three.js,
+             React Three Fiber, Recharts, Axios, Tailwind CSS.
+  Backend:   Node.js, TypeScript, Express, Prisma, SQLite.
+  Testing:   Vitest and Testing Library for the frontend.
+  Workspace: npm workspaces for frontend and backend.
+
+PROJECT LAYOUT
+--------------
+  frontend/       Browser application, pages, components, simulation, tests,
+                  and API client.
+  backend/        Express server, routes/controllers, Prisma access, seed.
+  prisma/         Prisma schema shared by the backend.
+  shared/types/   Shared TypeScript domain and hardware protocol types.
+  docs/           Architecture, simulation, and hardware integration doc paths.
+  run/            Windows start and stop helper scripts.
+
+REQUIREMENTS
+------------
+- Node.js and npm compatible with the project dependencies.
+- Dependencies installed from the repository root.
+- DATABASE_URL configured for the SQLite datasource.
+- Default ports 3001 (API) and 5173 (Vite) available, or services and
+  VITE_API_URL configured consistently for different ports.
+
+SETUP AND RUNNING
+-----------------
+From the repository root, install dependencies:
+
+  npm install
+
+Configure DATABASE_URL in the environment used by Prisma and the backend.
+Generate the Prisma client and apply the development migration:
+
+  npm run db:generate --workspace=backend
+  npm run db:migrate --workspace=backend
+
+Optionally load demonstration data (this clears existing database records):
+
+  npm run db:seed --workspace=backend
+
+Start the frontend and backend development servers together:
+
+  npm run dev
+
+Vite normally serves the frontend at http://localhost:5173. The API normally
+runs at http://localhost:3001. On Windows, run run\start.bat from the project
+root to start the same development command.
+
+QUALITY COMMANDS
+----------------
+Run frontend tests:
+
+  npm test
+
+Build both workspaces:
+
+  npm run build
+
+Lint both workspaces:
+
+  npm run lint
+
+Existing focused tests cover rotary-disc angle and slot calculations,
+shortest-path rotation, dispense-position tolerance, and dispensing safety
+preconditions. The root test command runs the frontend test suite.
+
+CONFIGURATION AND LIMITATIONS
+-----------------------------
+- DATABASE_URL is required by Prisma's SQLite datasource.
+- VITE_API_URL optionally overrides the frontend's default API base URL.
+- PORT optionally overrides the backend's default port of 3001.
+- The backend persists catalogue, schedules, inventory, events, and dispensing
+  records. Live motor and sensor state is held in the frontend simulation store.
+- Hardware protocol types and an interface exist, but the current adapter
+  operates software simulators rather than physical equipment.
+- The docs/ files may not contain additional implementation details. Source
+  code and configuration are the authoritative references for current behavior.
+
+END

@@ -47,9 +47,20 @@ export function SimulatorPage() {
   const dispenserType = useSimulationStore((s) => s.dispenserType);
   const explodedView = useSimulationStore((s) => s.explodedView);
   const cutawayView = useSimulationStore((s) => s.cutawayView);
+  const activeSequenceStep = useSimulationStore((s) => s.activeSequenceStep);
   const setDispenserType = useSimulationStore((s) => s.setDispenserType);
   const setExplodedView = useSimulationStore((s) => s.setExplodedView);
   const setCutawayView = useSimulationStore((s) => s.setCutawayView);
+  const setActiveSequenceStep = useSimulationStore((s) => s.setActiveSequenceStep);
+
+  const sequenceDescriptions = [
+    '1. Pocket in filling position (aligned under storage column)',
+    '2. Single tablet enters single pocket under gravity',
+    '3. Stepper motor indexes carousel 36° forward',
+    '4. Pocket precisely aligns with 12mm outlet gate',
+    '5. Unit falls through 12mm aperture, breaking optical IR beam',
+    '6. Verified single dose safely seated in collection tray',
+  ];
 
   const [activeTab, setActiveTab] = useState<'sequence' | 'specs' | 'faults' | 'chronicle'>('sequence');
 
@@ -160,6 +171,46 @@ export function SimulatorPage() {
             {/* 3D Canvas Scene */}
             <div className="flex-1 min-h-0 relative overflow-hidden">
               <DiscScene initialBgMode="paper" />
+            </div>
+          </div>
+
+          {/* 6-Phase Operating Working Sequence Strip (Blueprints & Prototype Spec) */}
+          <div className="bg-white border border-[#111111] p-3.5 hard-shadow-hover flex flex-col gap-2.5 select-none">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+              <div className="flex items-center gap-2">
+                <Play size={13} className="text-[#CC0000]" />
+                <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+                  WORKING SEQUENCE • SINGLE DOSE KINEMATICS (FIG. 1.3)
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-[#111111] border border-[#111111] bg-[#F9F9F7] px-2.5 py-0.5 font-bold">
+                {sequenceDescriptions[activeSequenceStep - 1]}
+              </span>
+            </div>
+
+            {/* Step 1 to 6 Scrub Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-6 border border-[#111111] bg-white text-xs font-mono">
+              {[
+                { step: 1, title: '1. FILL ALIGN' },
+                { step: 2, title: '2. POCKET DROP' },
+                { step: 3, title: '3. ROTATE 36°' },
+                { step: 4, title: '4. CHUTE ALIGN' },
+                { step: 5, title: '5. IR DISCHARGE' },
+                { step: 6, title: '6. TRAY REST' },
+              ].map(({ step, title }) => (
+                <button
+                  key={step}
+                  type="button"
+                  onClick={() => setActiveSequenceStep(step)}
+                  className={`py-2 px-1.5 text-center transition-all border-r border-[#111111] last:border-r-0 flex flex-col items-center justify-center gap-0.5 ${
+                    activeSequenceStep === step
+                      ? 'bg-[#111111] text-[#F9F9F7] font-bold'
+                      : 'bg-[#F9F9F7] text-[#111111] hover:bg-[#E5E5E0]'
+                  }`}
+                >
+                  <span className="text-[10px] font-bold tracking-wider">{title}</span>
+                </button>
+              ))}
             </div>
           </div>
 

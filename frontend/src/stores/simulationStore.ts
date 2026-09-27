@@ -100,7 +100,7 @@ export interface SimulationStore {
   cutawayView: boolean; // section cross-view
   activeSequenceStep: number; // 1 to 6 sequence step
   show3dLabels: boolean;
-  cameraPreset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION';
+  cameraPreset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION' | 'POCKET_DETAIL';
   showTelemetryLedger: boolean;
   setShowTelemetryLedger: (show: boolean) => void;
   toggleTelemetryLedger: () => void;
@@ -189,7 +189,7 @@ export interface SimulationStore {
   setCutawayView: (val: boolean) => void;
   setActiveSequenceStep: (step: number) => void;
   setShow3dLabels: (show: boolean) => void;
-  setCameraPreset: (preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION') => void;
+  setCameraPreset: (preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION' | 'POCKET_DETAIL') => void;
 
   // Actions — Collection Tray & Demo
   addTrayItem: (item: Omit<DispensedTrayItem, 'id' | 'timestamp'>) => void;

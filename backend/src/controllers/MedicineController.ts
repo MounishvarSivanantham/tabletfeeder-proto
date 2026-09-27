@@ -13,7 +13,7 @@ export class MedicineController {
 
   async getById(req: Request, res: Response, next: NextFunction) {
     try {
-      const medicine = await this.service.findById(req.params.id);
+      const medicine = await this.service.findById(req.params.id as string);
       if (!medicine) return res.status(404).json({ error: 'Medicine not found' });
       res.json(medicine);
     } catch (e) { next(e); }
@@ -28,14 +28,14 @@ export class MedicineController {
 
   async update(req: Request, res: Response, next: NextFunction) {
     try {
-      const medicine = await this.service.update(req.params.id, req.body);
+      const medicine = await this.service.update(req.params.id as string, req.body);
       res.json(medicine);
     } catch (e) { next(e); }
   }
 
   async remove(req: Request, res: Response, next: NextFunction) {
     try {
-      await this.service.remove(req.params.id);
+      await this.service.remove(req.params.id as string);
       res.status(204).send();
     } catch (e) { next(e); }
   }

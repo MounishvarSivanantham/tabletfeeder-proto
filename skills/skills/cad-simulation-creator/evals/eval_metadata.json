@@ -1,0 +1,26 @@
+{
+  "skill_name": "cad-simulation-creator",
+  "version": "1.0.0",
+  "evaluation_criteria": [
+    {
+      "criterion": "Layer Decomposition",
+      "description": "Verifies that mechanical assemblies are organized into modular, logically separated physical sub-assemblies (fasteners, housing, rotor, singulator, actuators, sensors)."
+    },
+    {
+      "criterion": "Exploded View Kinematics",
+      "description": "Checks that assemblies implement smooth vector translation along separation axes with callout labels active when explodedView > 0.2."
+    },
+    {
+      "criterion": "Cutaway & Cross-Section",
+      "description": "Ensures internal features (chutes, pockets) are exposed with DoubleSide rendering to prevent backface culling."
+    },
+    {
+      "criterion": "Kinematics & Telemetry Synchronization",
+      "description": "Validates stepper angular positioning ((slot - 1) * 36°), frame-rate independent interpolation (lerp), and sensor trip timing."
+    },
+    {
+      "criterion": "Manufacturing Tolerances",
+      "description": "Validates clearance tolerances (0.2mm - 0.4mm) and gravity chute slope angles (>= 30°) suitable for 3D printing."
+    }
+  ]
+}

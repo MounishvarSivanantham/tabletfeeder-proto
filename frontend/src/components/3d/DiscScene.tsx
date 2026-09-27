@@ -5,13 +5,13 @@ import { DispenserAssembly3D } from './DispenserAssembly3D';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { simulationEngine } from '../../simulation/SimulationEngine';
-import { Camera, Tag, Trash2, Play, FileText } from 'lucide-react';
+import { Camera, Tag, Trash2, Play, FileText, CheckCircle2 } from 'lucide-react';
 
 function LoadingFallback() {
   return (
     <Html center>
       <div className="bg-white border border-[#111111] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] shadow-[2px_2px_0px_0px_#111111]">
-        Rendering CAD Assembly...
+        Rendering 3D CAD Digital Twin...
       </div>
     </Html>
   );
@@ -24,23 +24,26 @@ function CameraController() {
   const controlsRef = useRef<any>(null);
 
   useEffect(() => {
-    let targetPos: [number, number, number] = [0, 6, 10];
+    let targetPos: [number, number, number] = [0, 5.5, 8.8];
     switch (cameraPreset) {
       case 'TOP':
-        targetPos = [0, 12, 0.01];
+        targetPos = [0, 11, 0.01];
         break;
       case 'FRONT':
-        targetPos = [0, 0.5, 11];
+        targetPos = [0, 0.4, 9.5];
         break;
       case 'SIDE':
-        targetPos = [11, 0.5, 0];
+        targetPos = [9.5, 0.4, 0];
         break;
       case 'CROSS_SECTION':
-        targetPos = [5, 4, 7];
+        targetPos = [4.5, 3.8, 6.2];
+        break;
+      case 'POCKET_DETAIL':
+        targetPos = [0, 2.2, 4.2];
         break;
       case 'ISOMETRIC':
       default:
-        targetPos = [0, 6, 10];
+        targetPos = [0, 5.5, 8.8];
         break;
     }
 
@@ -52,9 +55,9 @@ function CameraController() {
     <OrbitControls
       ref={controlsRef}
       enableDamping
-      dampingFactor={0.05}
-      minDistance={3}
-      maxDistance={25}
+      dampingFactor={0.06}
+      minDistance={2.5}
+      maxDistance={22}
       maxPolarAngle={Math.PI / 1.7}
     />
   );
@@ -74,6 +77,9 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
   const demoProgress = useSimulationStore((s) => s.demoProgress);
   const demoStatus = useSimulationStore((s) => s.demoStatus);
   const dispensedItemsInTray = useSimulationStore((s) => s.dispensedItemsInTray);
+  const sensors = useSimulationStore((s) => s.sensors);
+  const activeSequenceStep = useSimulationStore((s) => s.activeSequenceStep);
+  const dispenserType = useSimulationStore((s) => s.dispenserType);
 
   const setShow3dLabels = useSimulationStore((s) => s.setShow3dLabels);
   const setCameraPreset = useSimulationStore((s) => s.setCameraPreset);
@@ -85,7 +91,9 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
   const gridColor1 = '#111111';
   const gridColor2 = '#E5E5E0';
 
-  const handleCameraChange = (preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION') => {
+  const handleCameraChange = (
+    preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION' | 'POCKET_DETAIL'
+  ) => {
     setCameraPreset(preset);
     if (preset === 'CROSS_SECTION') {
       setCutawayView(true);
@@ -104,16 +112,27 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
       }}
     >
       {/* Top-Left Camera & Control Overlays */}
-      <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 10, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 12,
+          left: 12,
+          zIndex: 10,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+        }}
+      >
         {/* Camera Preset Toolbar */}
         <div className="flex items-center gap-1 bg-white p-1 border border-[#111111] shadow-[2px_2px_0px_0px_#111111]">
           <Camera size={13} className="text-[#111111] ml-1 mr-1" />
           {[
             { id: 'ISOMETRIC', label: 'ISO' },
-            { id: 'TOP', label: 'TOP' },
+            { id: 'TOP', label: 'TOP (120MM)' },
             { id: 'FRONT', label: 'FRONT' },
-            { id: 'SIDE', label: 'SIDE' },
-            { id: 'CROSS_SECTION', label: 'CROSS' },
+            { id: 'SIDE', label: 'SIDE (MOTOR)' },
+            { id: 'CROSS_SECTION', label: 'SEC A-A' },
+            { id: 'POCKET_DETAIL', label: 'POCKET B-B' },
           ].map(({ id, label }) => (
             <button
               key={id}
@@ -140,7 +159,7 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
             }`}
           >
             <Tag size={12} />
-            <span>{show3dLabels ? 'HIDE LABELS' : 'SHOW LABELS'}</span>
+            <span>{show3dLabels ? 'HIDE 3D LABELS' : 'SHOW 3D LABELS'}</span>
           </button>
 
           {dispensedItemsInTray.length > 0 && (
@@ -192,6 +211,58 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
         </button>
       </div>
 
+      {/* Bottom-Right Engineering HUD Telemetry Overlay */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 12,
+          right: 12,
+          zIndex: 10,
+          pointerEvents: 'none',
+        }}
+      >
+        <div className="bg-white/95 border border-[#111111] p-2.5 shadow-[2px_2px_0px_0px_#111111] font-mono text-[10px] space-y-1.5 backdrop-blur-xs min-w-[210px]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#111111] pb-1">
+            <div className="flex items-center gap-1">
+              <CheckCircle2 size={12} className="text-[#16a34a]" />
+              <span className="font-bold text-[#111111]">SINGLE-DOSE GUARANTEE</span>
+            </div>
+            <span className="text-[9px] px-1 py-0.2 bg-[#dcfce7] text-[#166534] border border-[#22c55e] font-bold">
+              100%
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[#525252]">
+            <span>DOSE FORMAT:</span>
+            <span className="font-bold text-[#111111]">
+              {dispenserType === 'CAPSULE' ? 'CAPSULE (Ø8.5mm)' : 'TABLET (Ø10mm)'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[#525252]">
+            <span>IR OPTICAL BEAM:</span>
+            <span
+              className={
+                sensors.tabletDetected === 'DETECTED'
+                  ? 'text-[#dc2626] font-bold flex items-center gap-1'
+                  : 'text-[#16a34a] font-bold flex items-center gap-1'
+              }
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  sensors.tabletDetected === 'DETECTED'
+                    ? 'bg-red-500 animate-ping'
+                    : 'bg-green-500'
+                }`}
+              />
+              {sensors.tabletDetected === 'DETECTED' ? 'BEAM OCCLUDED' : 'CLEAR'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-[#525252]">
+            <span>CYCLE PHASE:</span>
+            <span className="font-bold text-[#111111]">PHASE {activeSequenceStep} OF 6</span>
+          </div>
+        </div>
+      </div>
+
       {/* Strict 3D WebGL Canvas Boundary */}
       <div className="absolute inset-0 overflow-hidden">
         <ErrorBoundary
@@ -203,24 +274,26 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
         >
           <Canvas shadows gl={{ antialias: true }} style={{ width: '100%', height: '100%' }}>
             <color attach="background" args={[bgColor]} />
-            <PerspectiveCamera makeDefault position={[0, 6, 10]} fov={45} />
+            <PerspectiveCamera makeDefault position={[0, 5.5, 8.8]} fov={45} />
             <CameraController />
 
-            <ambientLight intensity={0.9} />
+            <ambientLight intensity={0.95} />
             <directionalLight
-              position={[5, 10, 5]}
-              intensity={1.5}
+              position={[6, 12, 6]}
+              intensity={1.6}
               castShadow
               shadow-mapSize={[1024, 1024]}
             />
-            <pointLight position={[-5, 5, -5]} intensity={0.4} color="#ffffff" />
+            <directionalLight position={[-6, 8, -4]} intensity={0.7} color="#e2e8f0" />
+            <pointLight position={[0, -1, 3]} intensity={0.4} color="#ffffff" />
+
             <Suspense fallback={<LoadingFallback />}>
               <DispenserAssembly3D isWhiteBg={true} />
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.5, 0]} receiveShadow>
-                <planeGeometry args={[30, 30]} />
+                <planeGeometry args={[32, 32]} />
                 <meshStandardMaterial color={floorColor} roughness={0.8} metalness={0.1} />
               </mesh>
-              <gridHelper args={[20, 20, gridColor1, gridColor2]} position={[0, -2.49, 0]} />
+              <gridHelper args={[24, 24, gridColor1, gridColor2]} position={[0, -2.49, 0]} />
             </Suspense>
           </Canvas>
         </ErrorBoundary>
@@ -228,4 +301,3 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
     </div>
   );
 }
-

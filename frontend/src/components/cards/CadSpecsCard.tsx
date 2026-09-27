@@ -24,31 +24,41 @@ export function CadSpecsCard() {
       <div className="space-y-1.5 text-xs font-mono">
         <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
           <span className="text-[#737373]">DISC DIAMETER</span>
-          <span className="font-bold text-[#111111]">120.0 mm</span>
-        </div>
-        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
-          <span className="text-[#737373]">RADIAL SLOTS</span>
-          <span className="font-bold text-[#111111]">10 (36° / Step)</span>
+          <span className="font-bold text-[#111111]">120.0 mm (10 Comp. • 36°)</span>
         </div>
         <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
           <span className="text-[#737373]">COMPARTMENT Ø</span>
-          <span className="font-bold text-[#111111]">9.0 mm</span>
+          <span className="font-bold text-[#111111]">9.0 mm Opening</span>
         </div>
         <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
-          <span className="text-[#737373]">POCKET GEOMETRY</span>
-          <span className="font-bold text-[#111111]">10mm × {isCapsule ? '8mm' : '6mm'}</span>
+          <span className="text-[#737373]">SINGLE POCKET</span>
+          <span className="font-bold text-[#111111]">
+            10mm W × {isCapsule ? '8mm' : '6mm'} D (14mm Bevel)
+          </span>
         </div>
         <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
-          <span className="text-[#737373]">DISPENSE OUTLET</span>
-          <span className="font-bold text-[#111111]">12.0 mm (Gravity)</span>
+          <span className="text-[#737373]">OUTLET GATE</span>
+          <span className="font-bold text-[#111111]">12.0 mm (Narrow Anti-Dual)</span>
         </div>
         <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
-          <span className="text-[#737373]">ACTUATOR MOTOR</span>
-          <span className="font-bold text-[#111111]">NEMA 17 Stepper</span>
+          <span className="text-[#737373]">COLLECTION TRAY</span>
+          <span className="font-bold text-[#111111]">24.0 mm Width (Slide Drawer)</span>
+        </div>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">DRIVE ACTUATOR</span>
+          <span className="font-bold text-[#111111]">NEMA 17 Stepper (1.8°/Step)</span>
+        </div>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">HUB BEARING</span>
+          <span className="font-bold text-[#111111]">608ZZ Ball Bearing</span>
+        </div>
+        <div className="flex justify-between items-baseline border-b border-dashed border-[#E5E5E0] pb-1">
+          <span className="text-[#737373]">PRINT SETTINGS</span>
+          <span className="font-bold text-[#111111]">0.2mm • 35% Infill • 3 Walls</span>
         </div>
         <div className="flex justify-between items-baseline">
           <span className="text-[#737373]">TOLERANCE FIT</span>
-          <span className="font-bold text-[#111111]">± 0.20 mm</span>
+          <span className="font-bold text-[#111111]">± 0.20 mm (Clearance Fit)</span>
         </div>
       </div>
     </div>
