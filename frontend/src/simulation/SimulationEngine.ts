@@ -194,7 +194,10 @@ class SimulationEngine {
     const completeStep = (step: number) => store.updateDispenseStep(step, 'DONE');
     const startStep = (step: number) => store.updateDispenseStep(step, 'IN_PROGRESS');
     const delay = (ms: number) =>
-      new Promise<void>((resolve) => setTimeout(resolve, ms / store.settings.simulationSpeed));
+      new Promise<void>((resolve) => setTimeout(
+        resolve,
+        (ms * (store.settings.dispensingInterval / 2)) / store.settings.simulationSpeed
+      ));
 
     try {
       // Steps 1-5: Validation & planning

@@ -148,6 +148,8 @@ export interface SimulationSettings {
   acceleration: number;
   sensorDelay: number; // ms
   slotCapacity: number;
+  targetTablets: number;
+  dispensingInterval: number;
 }
 
 export interface FaultState {

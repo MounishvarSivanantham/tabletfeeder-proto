@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Activity, CheckCircle, Package, TrendingUp, Zap, Newspaper } from 'lucide-react';
+import { Activity, BarChart3, CheckCircle, ChevronRight, ClipboardCheck, Package, Pill, PlayCircle, SlidersHorizontal, TrendingUp, Zap, Newspaper } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useSimulation } from '../hooks/useSimulation';
 import { useRTC } from '../hooks/useRTC';
@@ -61,7 +62,7 @@ export function DashboardPage() {
   const {
     systemState, slots, schedules,
     totalDispensed, totalFailed,
-    events, simTime,
+    events, simTime, isRunning,
   } = useSimulation();
   const { formattedTime, formattedDate } = useRTC();
 
@@ -109,8 +110,59 @@ export function DashboardPage() {
     ? `${Math.round((totalDispensed / (totalDispensed + totalFailed)) * 100)}%`
     : '100%';
 
+  const executionSteps = [
+    { number: '01', title: 'Prepare', detail: 'Choose medicine and check the stock slots.', path: '/medicines', icon: Pill },
+    { number: '02', title: 'Configure', detail: 'Set a schedule or use manual simulation mode.', path: '/schedule', icon: SlidersHorizontal },
+    { number: '03', title: 'Run', detail: 'Open the simulator and start the feeder.', path: '/simulator', icon: PlayCircle },
+    { number: '04', title: 'Monitor', detail: 'Watch sensors, counts, and rejection events.', path: '/sensors', icon: Activity },
+    { number: '05', title: 'Review', detail: 'Inspect the final result and performance.', path: '/analytics', icon: BarChart3 },
+  ];
+
+  const activeFlowStep = isRunning ? 3 : totalDispensed > 0 || totalFailed > 0 ? 4 : 1;
+
   return (
     <div className="space-y-4 pb-8 select-none">
+      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#111111] pb-3 mb-4">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+              <ClipboardCheck size={14} /> START HERE
+            </div>
+            <h2 className="font-serif font-black text-2xl text-[#111111] tracking-tight mt-1">Execution Flow</h2>
+            <p className="text-sm text-[#525252] mt-1">Complete each stage in order to prepare, run, and review a dispensing cycle.</p>
+          </div>
+          <div className="border border-[#111111] bg-[#F9F9F7] px-3 py-2 text-right font-mono text-[10px] uppercase tracking-wider">
+            <span className="block text-[#737373]">CURRENT STAGE</span>
+            <strong className="text-[#111111]">{isRunning ? '03 / RUNNING' : activeFlowStep === 4 ? '05 / REVIEW' : '01 / PREPARE'}</strong>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+          {executionSteps.map(({ number, title, detail, path, icon: Icon }, index) => {
+            const isCurrent = index + 1 === activeFlowStep;
+            const isComplete = index + 1 < activeFlowStep;
+            return (
+              <NavLink key={path} to={path} className={`group flex min-h-[126px] flex-col justify-between border p-3 transition-all ${isCurrent ? 'border-[#0B8F87] bg-[#E4EFF1] shadow-[inset_0_-4px_0_#0B8F87]' : 'border-[#B8CCD2] bg-white hover:border-[#0B8F87] hover:-translate-y-0.5'}`}>
+                <div className="flex items-center justify-between">
+                  <span className={`font-mono text-xs font-bold ${isCurrent ? 'text-[#0B8F87]' : 'text-[#737373]'}`}>{number}</span>
+                  <Icon size={17} className={isComplete || isCurrent ? 'text-[#0B8F87]' : 'text-[#607A83]'} />
+                </div>
+                <div>
+                  <strong className="block text-sm font-bold text-[#111111]">{title}</strong>
+                  <span className="mt-1 block text-[11px] leading-snug text-[#525252]">{detail}</span>
+                </div>
+                <span className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#0B8F87]">Open <ChevronRight size={12} /></span>
+              </NavLink>
+            );
+          })}
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E5E5E0] pt-3 text-[11px] font-mono uppercase tracking-wider text-[#607A83]">
+          <span><b className="text-[#111111]">1.</b> Prepare stock</span>
+          <span><b className="text-[#111111]">2.</b> Configure dose</span>
+          <span><b className="text-[#111111]">3.</b> Start machine</span>
+          <span><b className="text-[#111111]">4.</b> Monitor live</span>
+          <span><b className="text-[#111111]">5.</b> Review report</span>
+        </div>
+      </div>
       {/* Front Page Lead Headline Story */}
       <div className="bg-white border border-[#111111] p-5 hard-shadow-hover">
         <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">

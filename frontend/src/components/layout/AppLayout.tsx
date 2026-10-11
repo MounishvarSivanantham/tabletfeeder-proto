@@ -8,7 +8,7 @@ export function AppLayout() {
   const showTelemetryLedger = useSimulationStore((s) => s.showTelemetryLedger);
 
   return (
-    <div className="h-screen w-screen bg-[#F9F9F7] text-[#111111] overflow-hidden flex flex-col font-sans select-text newsprint-texture">
+    <div className="app-shell h-screen w-screen bg-[#F9F9F7] text-[#111111] overflow-hidden flex flex-col font-sans select-text newsprint-texture">
       {/* Top Broadsheet Masthead */}
       <Header />
 

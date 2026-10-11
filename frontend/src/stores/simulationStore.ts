@@ -77,6 +77,8 @@ const INITIAL_SETTINGS: SimulationSettings = {
   acceleration: 0.5,
   sensorDelay: 200,
   slotCapacity: 10,
+  targetTablets: 50,
+  dispensingInterval: 2,
 };
 
 export interface DispensedTrayItem {
