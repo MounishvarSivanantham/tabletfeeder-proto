@@ -5,30 +5,30 @@ import { Cpu, Layers, Eye, ShieldCheck, CheckCircle2, FileText } from 'lucide-re
 
 export function MechanismPage() {
   return (
-    <div className="space-y-4 pb-8 select-none">
+    <div className="space-y-6 pb-12 select-none">
       {/* Header Document Banner */}
-      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#111111] pb-2 mb-3">
+      <div className="bg-white border-2 border-black p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black pb-3 mb-4">
           <div className="flex items-center gap-2">
-            <FileText size={14} className="text-[#CC0000]" />
-            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+            <FileText size={16} strokeWidth={1.5} className="text-black" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#525252]">
               ENGINEERING REGISTER • SPECIFICATION DOC. NO. STF-120
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-mono font-bold">
-            <span className="border border-[#111111] px-2 py-0.5 bg-[#F9F9F7]">
+          <div className="flex items-center gap-2 text-xs font-mono font-bold">
+            <span className="border border-black px-2.5 py-0.5 bg-white text-black">
               PLA / PETG / ABS
             </span>
-            <span className="border border-[#111111] px-2 py-0.5 bg-[#111111] text-[#F9F9F7]">
+            <span className="border border-black px-2.5 py-0.5 bg-black text-white">
               SINGLE-TABLET GUARANTEE
             </span>
           </div>
         </div>
 
-        <h1 className="font-serif font-black text-2xl sm:text-3xl text-[#111111] tracking-tight">
+        <h1 className="font-serif font-black text-3xl sm:text-4xl text-black tracking-tight uppercase">
           Rotary Disc Single-Tablet Dispensing Mechanism
         </h1>
-        <p className="font-serif italic text-xs sm:text-sm text-[#525252] mt-1 max-w-4xl">
+        <p className="font-body italic text-sm text-[#525252] mt-2 max-w-4xl leading-relaxed">
           Complete engineering specification, tolerance register, and digital twin assembly derived from 3D-printable mechanical blueprints (120mm Disc Rotor Assembly).
         </p>
       </div>
@@ -37,57 +37,57 @@ export function MechanismPage() {
       <CadControlToolbar />
 
       {/* Main Grid: 3D Viewport & Specification Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: 3D Model Viewport */}
-        <div className="lg:col-span-2 border border-[#111111] bg-white overflow-hidden hard-shadow-hover relative h-[420px] flex flex-col">
-          <div className="flex items-center justify-between border-b border-[#111111] px-3 py-1.5 bg-[#F9F9F7] text-xs font-mono shrink-0">
-            <div className="flex items-center gap-2 font-bold text-[#111111]">
-              <Cpu size={13} />
+        <div className="lg:col-span-2 border-2 border-black bg-white overflow-hidden relative h-[440px] flex flex-col">
+          <div className="flex items-center justify-between border-b-2 border-black px-4 py-2 bg-white text-xs font-mono shrink-0">
+            <div className="flex items-center gap-2 font-black uppercase text-black">
+              <Cpu size={14} strokeWidth={1.5} />
               <span>FIG. 3.1: ORBITAL 3D DIGITAL TWIN ASSEMBLY</span>
             </div>
-            <span className="text-[10px] text-[#737373]">1:1 DIGITAL SCALE</span>
+            <span className="text-[10px] text-[#525252] font-bold uppercase">1:1 DIGITAL SCALE</span>
           </div>
           <div className="flex-1 min-h-0 relative overflow-hidden">
-            <DiscScene initialBgMode="paper" />
+            <DiscScene />
           </div>
         </div>
 
         {/* Right 1 Col: Engineering CAD Specs */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
           <CadSpecsCard />
 
           {/* Key Mechanical Features Card */}
-          <div className="bg-white border border-[#111111] p-4 flex-1 flex flex-col gap-2.5 hard-shadow-hover">
-            <div className="flex items-center gap-2 border-b border-[#111111] pb-1.5">
-              <ShieldCheck size={14} className="text-[#111111]" />
-              <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+          <div className="bg-white border-2 border-black p-5 flex-1 flex flex-col gap-3">
+            <div className="flex items-center gap-2 border-b-2 border-black pb-2">
+              <ShieldCheck size={16} strokeWidth={1.5} className="text-black" />
+              <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
                 OPERATING PRINCIPLES
               </span>
             </div>
 
-            <ul className="space-y-2.5 text-xs font-serif leading-snug text-[#404040]">
-              <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#111111] mt-0.5 shrink-0" />
+            <ul className="space-y-3 text-xs font-body leading-relaxed text-black">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
                 <span>
-                  <strong className="font-mono text-[#111111] uppercase">10 Radial Storage Columns:</strong> Rotates in 36° increments actuated by a precision NEMA 17 stepper motor.
+                  <strong className="font-mono text-black uppercase">10 Radial Storage Columns:</strong> Rotates in 36° increments actuated by a precision NEMA 17 stepper motor.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#111111] mt-0.5 shrink-0" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
                 <span>
-                  <strong className="font-mono text-[#111111] uppercase">Single Pocket Selector:</strong> Recess captures exactly ONE unit per indexed cycle without dual-feed risk.
+                  <strong className="font-mono text-black uppercase">Single Pocket Selector:</strong> Recess captures exactly ONE unit per indexed cycle without dual-feed risk.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#111111] mt-0.5 shrink-0" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
                 <span>
-                  <strong className="font-mono text-[#111111] uppercase">12mm Gravity Chute:</strong> Narrow exit prevents pill wedging and bridges directly into the collection tray.
+                  <strong className="font-mono text-black uppercase">12mm Gravity Chute:</strong> Narrow exit prevents pill wedging and bridges directly into the collection tray.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
-                <CheckCircle2 size={13} className="text-[#111111] mt-0.5 shrink-0" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 size={14} strokeWidth={1.5} className="text-black mt-0.5 shrink-0" />
                 <span>
-                  <strong className="font-mono text-[#111111] uppercase">Exit Verification:</strong> Photoelectric beam confirms physical drop before acknowledging cycle completion.
+                  <strong className="font-mono text-black uppercase">Exit Verification:</strong> Photoelectric beam confirms physical drop before acknowledging cycle completion.
                 </span>
               </li>
             </ul>
@@ -96,48 +96,41 @@ export function MechanismPage() {
       </div>
 
       {/* Bottom Section: Cross-Section & Exploded View Explanations */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4">
-        <div className="bg-white border border-[#111111] p-4 flex flex-col gap-2.5 hard-shadow-hover">
-          <div className="flex items-center gap-2 border-b border-[#111111] pb-2">
-            <Layers size={14} className="text-[#111111]" />
-            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-6">
+        <div className="bg-white border-2 border-black p-6 flex flex-col gap-3">
+          <div className="flex items-center gap-2 border-b-2 border-black pb-2.5">
+            <Layers size={16} strokeWidth={1.5} className="text-black" />
+            <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
               EXPLODED ASSEMBLY LAYERS (SECTION B-B)
             </span>
           </div>
-          <ol className="list-decimal list-inside space-y-1.5 text-xs font-mono text-[#404040]">
-            <li><strong className="text-[#111111]">Transparent Cover:</strong> Clear acrylic dome secured with 6x M3 fastener points.</li>
-            <li><strong className="text-[#111111]">Rotary Disc:</strong> 10 radial storage compartments for tablet columns.</li>
-            <li><strong className="text-[#111111]">Single Pocket Disc:</strong> Captures 1 unit under active compartment.</li>
-            <li><strong className="text-[#111111]">Base Housing:</strong> Rigid chassis featuring internal gravity chute.</li>
-            <li><strong className="text-[#111111]">Outlet Gate:</strong> 12mm exit channel with sensor socket.</li>
-            <li><strong className="text-[#111111]">NEMA 17 Stepper:</strong> Drives central rotary shaft at 200 steps/rev.</li>
-            <li><strong className="text-[#111111]">Collection Tray:</strong> Front receiver tray accessible by patient.</li>
+          <ol className="list-decimal list-inside space-y-2 text-xs font-mono text-[#525252]">
+            <li><strong className="text-black">Transparent Cover:</strong> Clear acrylic dome secured with 6x M3 fastener points.</li>
+            <li><strong className="text-black">Rotary Disc:</strong> 10 radial storage compartments for tablet columns.</li>
+            <li><strong className="text-black">Single Pocket Disc:</strong> Captures 1 unit under active compartment.</li>
+            <li><strong className="text-black">Base Housing:</strong> Rigid chassis featuring internal gravity chute.</li>
+            <li><strong className="text-black">Outlet Gate:</strong> 12mm exit channel with sensor socket.</li>
+            <li><strong className="text-black">NEMA 17 Stepper:</strong> Drives central rotary shaft at 200 steps/rev.</li>
+            <li><strong className="text-black">Collection Tray:</strong> Front receiver tray accessible by patient.</li>
           </ol>
         </div>
 
-        <div className="bg-white border border-[#111111] p-4 flex flex-col gap-2.5 hard-shadow-hover">
-          <div className="flex items-center gap-2 border-b border-[#111111] pb-2">
-            <Eye size={14} className="text-[#111111]" />
-            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
-              CROSS-SECTION & POCKET SPECIFICATIONS
+        <div className="bg-white border-2 border-black p-6 flex flex-col gap-3">
+          <div className="flex items-center gap-2 border-b-2 border-black pb-2.5">
+            <Eye size={16} strokeWidth={1.5} className="text-black" />
+            <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
+              INTERNAL CROSS-SECTION CUTAWAY (A-A)
             </span>
           </div>
-          <div className="space-y-2 text-xs font-mono">
-            <div className="bg-[#F9F9F7] p-3 border border-[#111111]">
-              <div className="font-bold text-[#111111] mb-1 uppercase tracking-wider">
-                TABLET POCKET: 10mm W × 6mm D
-              </div>
-              <p className="text-[#525252] font-serif italic text-xs leading-normal">
-                Engineered for round tablets Ø 8–9 mm and thickness ≤ 5 mm. Eliminates multi-drop.
-              </p>
-            </div>
-            <div className="bg-[#F9F9F7] p-3 border border-[#111111]">
-              <div className="font-bold text-[#111111] mb-1 uppercase tracking-wider">
-                CAPSULE POCKET: 10mm W × 8mm D
-              </div>
-              <p className="text-[#525252] font-serif italic text-xs leading-normal">
-                Engineered for gelatin capsules sizes 00#, 0#, 1# (Length ≤ 23 mm). Prevents jamming.
-              </p>
+          <div className="space-y-3 text-xs font-body leading-relaxed text-[#525252]">
+            <p>
+              The cross-section view reveals the vertical gravity transfer sequence. Each column holds stacked tablets resting on the stationary barrier plate until positioned over the single-pocket aperture.
+            </p>
+            <p>
+              Tolerances between rotating surfaces maintain ±0.20mm clearance fit, preventing powder dust accumulation and eliminating binding resistance.
+            </p>
+            <div className="border border-black p-3 bg-[#F5F5F5] font-mono text-[11px] text-black">
+              DIMENSIONAL CRITICAL PATH: 120.0mm Disc Ø • 9.0mm Pocket Ø • 12.0mm Gate Ø
             </div>
           </div>
         </div>

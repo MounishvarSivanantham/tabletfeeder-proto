@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
 model Medicine {
-  id                String             @id @default(uuid())
+  id                String             @id @default(uuid()) @map("_id")
   name              String
   dosage            Float
   unit              String             @default("tablet")
@@ -24,7 +24,7 @@ model Medicine {
 }
 
 model Slot {
-  id               Int              @id
+  id               Int              @id @map("_id")
   medicineId       String?
   quantity         Int              @default(0)
   capacity         Int              @default(10)
@@ -33,7 +33,7 @@ model Slot {
 }
 
 model DoseSchedule {
-  id             String           @id @default(uuid())
+  id             String           @id @default(uuid()) @map("_id")
   medicineId     String
   slotId         Int
   time           String
@@ -48,7 +48,7 @@ model DoseSchedule {
 }
 
 model DispensingEvent {
-  id             String        @id @default(uuid())
+  id             String        @id @default(uuid()) @map("_id")
   timestamp      DateTime      @default(now())
   scheduleId     String?
   medicineId     String
@@ -62,7 +62,7 @@ model DispensingEvent {
 }
 
 model SystemEvent {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @map("_id")
   timestamp   DateTime @default(now())
   type        String
   description String
@@ -71,3 +71,4 @@ model SystemEvent {
   slotId      Int?
   medicineId  String?
 }
+

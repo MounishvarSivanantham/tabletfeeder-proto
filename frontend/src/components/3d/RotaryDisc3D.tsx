@@ -6,7 +6,7 @@ import { useSimulationStore } from '../../stores/simulationStore';
 import { TOTAL_SLOTS } from '../../simulation/RotaryDisc';
 
 function SlotCompartment({
-  slotIndex, slotId, occupied, isActive, isTarget, quantity, color, lowStock,
+  slotIndex, slotId, occupied, isActive, isTarget, quantity,
 }: {
   slotIndex: number; slotId: number; occupied: boolean;
   isActive: boolean; isTarget: boolean; quantity: number;
@@ -17,38 +17,46 @@ function SlotCompartment({
   const x = Math.sin(angle) * radius;
   const z = Math.cos(angle) * radius;
 
-  const wallColor = isActive ? '#3b82f6' : isTarget ? '#eab308' : '#1e293b';
+  const wallColor = isActive ? '#000000' : isTarget ? '#262626' : '#E5E5E5';
 
   return (
     <group position={[x, 0, z]}>
       <mesh castShadow>
-        <cylinderGeometry args={[0.35, 0.35, 0.3, 16]} />
-        <meshStandardMaterial color={wallColor} roughness={0.4} metalness={0.6} transparent opacity={0.85} />
+        <cylinderGeometry args={[0.35, 0.35, 0.3, 24]} />
+        <meshStandardMaterial
+          color={wallColor}
+          roughness={0.3}
+          metalness={0.2}
+        />
       </mesh>
       {occupied && quantity > 0 && (
         <mesh position={[0, 0.15, 0]} castShadow>
-          <cylinderGeometry args={[0.22, 0.22, 0.12, 16]} />
+          <cylinderGeometry args={[0.22, 0.22, 0.12, 24]} />
           <meshStandardMaterial
-            color={lowStock ? '#f97316' : color}
-            roughness={0.3} metalness={0.2}
-            emissive={lowStock ? '#7c2d12' : '#000000'}
-            emissiveIntensity={lowStock ? 0.3 : 0}
+            color={isActive ? '#FFFFFF' : '#000000'}
+            roughness={0.2}
+            metalness={0.1}
           />
         </mesh>
       )}
       {(!occupied || quantity === 0) && (
         <mesh position={[0, 0.1, 0]}>
           <cylinderGeometry args={[0.2, 0.2, 0.04, 16]} />
-          <meshStandardMaterial color="#334155" roughness={1} />
+          <meshStandardMaterial color="#FFFFFF" roughness={0.9} />
         </mesh>
       )}
       <Html position={[0, 0.6, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
         <div style={{
-          fontSize: 10, fontFamily: 'monospace', fontWeight: 'bold', padding: '2px 6px', borderRadius: 4,
-          background: isActive ? '#2563eb' : isTarget ? '#d97706' : 'rgba(15,23,42,0.9)',
-          color: 'white',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
-          border: '1px solid rgba(255,255,255,0.2)',
+          fontSize: 10,
+          fontFamily: 'JetBrains Mono, monospace',
+          fontWeight: 700,
+          padding: '2px 6px',
+          borderRadius: 0,
+          background: isActive ? '#000000' : '#FFFFFF',
+          color: isActive ? '#FFFFFF' : '#000000',
+          border: '1px solid #000000',
+          boxShadow: 'none',
+          letterSpacing: '0.05em',
         }}>
           P{slotId}
         </div>
@@ -61,14 +69,21 @@ function DispensingOutlet() {
   return (
     <group position={[0, 0.5, -2.8]}>
       <mesh>
-        <cylinderGeometry args={[0.18, 0.22, 0.6, 12]} />
-        <meshStandardMaterial color="#475569" roughness={0.5} metalness={0.8} />
+        <cylinderGeometry args={[0.18, 0.22, 0.6, 16]} />
+        <meshStandardMaterial color="#000000" roughness={0.4} metalness={0.7} />
       </mesh>
       <Html position={[0, 0.7, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
         <div style={{
-          fontSize: 9, fontFamily: 'monospace', fontWeight: 'bold',
-          background: '#15803d', color: '#ffffff', padding: '2px 6px',
-          borderRadius: 4, border: '1px solid #22c55e', boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
+          fontSize: 9,
+          fontFamily: 'JetBrains Mono, monospace',
+          fontWeight: 700,
+          background: '#000000',
+          color: '#FFFFFF',
+          padding: '2px 6px',
+          borderRadius: 0,
+          border: '1px solid #000000',
+          letterSpacing: '0.1em',
+          boxShadow: 'none',
         }}>
           OUTLET
         </div>
@@ -77,20 +92,25 @@ function DispensingOutlet() {
   );
 }
 
-function HomeMarker({ isWhiteBg = false }: { isWhiteBg?: boolean }) {
+function HomeMarker() {
   return (
     <group position={[0, -0.3, -2.8]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.15, 0.03, 8, 16]} />
-        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={0.5} />
+        <torusGeometry args={[0.15, 0.03, 8, 24]} />
+        <meshStandardMaterial color="#000000" roughness={0.3} metalness={0.8} />
       </mesh>
       <Html position={[0, -0.3, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
         <div style={{
-          fontSize: 9, fontFamily: 'monospace', fontWeight: 'bold',
-          color: isWhiteBg ? '#166534' : '#4ade80',
-          background: isWhiteBg ? '#dcfce7' : 'rgba(20,83,45,0.85)',
-          padding: '2px 6px', borderRadius: 4, border: '1px solid #22c55e',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
+          fontSize: 9,
+          fontFamily: 'JetBrains Mono, monospace',
+          fontWeight: 700,
+          color: '#000000',
+          background: '#FFFFFF',
+          padding: '2px 6px',
+          borderRadius: 0,
+          border: '1px solid #000000',
+          letterSpacing: '0.1em',
+          boxShadow: 'none',
         }}>
           HOME
         </div>
@@ -118,18 +138,18 @@ export function RotaryDisc3D() {
   });
 
   const getMedicineColor = (medicineId?: string) =>
-    medicines.find((m) => m.id === medicineId)?.color ?? '#64748b';
+    medicines.find((m) => m.id === medicineId)?.color ?? '#FFFFFF';
 
   return (
     <group>
       <group ref={discRef}>
         <mesh receiveShadow castShadow>
           <cylinderGeometry args={[2.6, 2.6, 0.2, 64]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.3} metalness={0.7} />
+          <meshStandardMaterial color="#FFFFFF" roughness={0.3} metalness={0.1} />
         </mesh>
         <mesh>
-          <cylinderGeometry args={[0.3, 0.3, 0.4, 16]} />
-          <meshStandardMaterial color="#334155" roughness={0.4} metalness={0.8} />
+          <cylinderGeometry args={[0.3, 0.3, 0.4, 24]} />
+          <meshStandardMaterial color="#000000" roughness={0.4} metalness={0.8} />
         </mesh>
         {slots.map((slot, i) => (
           <SlotCompartment
@@ -149,7 +169,7 @@ export function RotaryDisc3D() {
           return (
             <mesh key={i} rotation={[0, -angle, 0]} position={[Math.sin(angle) * 1.3, 0.1, Math.cos(angle) * 1.3]}>
               <boxGeometry args={[0.04, 0.25, 1.0]} />
-              <meshStandardMaterial color="#334155" roughness={0.5} />
+              <meshStandardMaterial color="#000000" roughness={0.5} />
             </mesh>
           );
         })}
@@ -160,11 +180,11 @@ export function RotaryDisc3D() {
 
       <mesh position={[0, -0.2, 0]}>
         <torusGeometry args={[2.7, 0.08, 8, 64]} />
-        <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.7} />
+        <meshStandardMaterial color="#000000" roughness={0.5} metalness={0.6} />
       </mesh>
       <mesh position={[0, -1.0, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 1.6, 12]} />
-        <meshStandardMaterial color="#475569" roughness={0.4} metalness={0.9} />
+        <cylinderGeometry args={[0.12, 0.12, 1.6, 16]} />
+        <meshStandardMaterial color="#111111" roughness={0.3} metalness={0.9} />
       </mesh>
     </group>
   );

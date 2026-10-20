@@ -5,12 +5,12 @@ export function ManualSlotSelector() {
   const disabled = emergencyStopActive || isDispensing;
 
   return (
-    <div className="bg-white border border-[#111111] p-3.5 select-none w-full min-w-0">
-      <div className="flex items-center justify-between mb-2.5 border-b border-[#111111] pb-1.5">
-        <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#111111]">
+    <div className="bg-white border-2 border-black p-4 select-none w-full min-w-0 shadow-none">
+      <div className="flex items-center justify-between mb-3 border-b-2 border-black pb-2">
+        <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">
           MANUAL SLOT SELECTOR
         </span>
-        <span className="text-[10px] font-mono text-[#737373] uppercase">
+        <span className="text-[10px] font-mono text-[#525252] uppercase">
           POSITION: {motor.currentSlot} OF 10
         </span>
       </div>
@@ -27,18 +27,18 @@ export function ManualSlotSelector() {
               onClick={() => goToSlot(slot.id)}
               disabled={disabled}
               title={`Slot ${slot.id}: ${slot.medicineName ?? 'Empty'} (${slot.quantity} tablets)`}
-              className={`relative h-11 min-w-0 w-full border text-xs font-mono font-bold transition-all flex flex-col items-center justify-center ${
+              className={`relative h-12 min-w-0 w-full border text-xs font-mono font-bold transition-colors duration-100 flex flex-col items-center justify-center ${
                 isCurrent
-                  ? 'bg-[#111111] text-[#F9F9F7] border-[#111111] ring-2 ring-[#111111] ring-offset-1'
+                  ? 'bg-black text-white border-black outline outline-2 outline-black outline-offset-1'
                   : isTarget
-                  ? 'bg-[#E5E5E0] text-[#CC0000] border-[#111111] animate-pulse'
+                  ? 'bg-white text-black border-2 border-black font-black'
                   : isEmpty
-                  ? 'bg-[#F9F9F7] border-[#E5E5E0] text-[#A3A3A3] hover:border-[#111111]'
-                  : 'bg-white border-[#111111] text-[#111111] hover:bg-[#F5F5F5]'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  ? 'bg-white border-[#E5E5E5] text-[#525252] hover:border-black hover:text-black'
+                  : 'bg-white border-black text-black hover:bg-black hover:text-white'
+              } disabled:opacity-30 disabled:cursor-not-allowed`}
             >
-              <span className="text-xs">{slot.id}</span>
-              <span className={`text-[9px] ${isCurrent ? 'text-[#A3A3A3]' : 'text-[#737373]'}`}>
+              <span className="text-xs font-bold">{slot.id}</span>
+              <span className={`text-[9px] ${isCurrent ? 'text-white/80' : 'text-[#525252]'}`}>
                 {slot.quantity}
               </span>
             </button>
@@ -46,11 +46,10 @@ export function ManualSlotSelector() {
         })}
       </div>
 
-      <div className="mt-2.5 pt-2 border-t border-[#E5E5E0] flex items-center justify-between text-[11px] font-mono text-[#525252]">
+      <div className="mt-3 pt-2 border-t border-[#E5E5E5] flex items-center justify-between text-[11px] font-mono text-[#525252]">
         <span>ACTUAL: SLOT {motor.currentSlot} ({motor.currentAngle.toFixed(0)}°)</span>
         <span>TARGET: SLOT {motor.targetSlot}</span>
       </div>
     </div>
   );
 }
-

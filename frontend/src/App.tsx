@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
+import { LandingPage } from './pages/LandingPage';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { SimulatorPage } from './pages/SimulatorPage';
 import { MechanismPage } from './pages/MechanismPage';
@@ -20,8 +22,10 @@ function DesktopControlBridge() {
   const location = useLocation();
 
   useEffect(() => {
-    const isMobileRoute = location.pathname === '/simulator/mobile';
-    if (isMobileRoute) return;
+    // Only engage continuous simulation engine & WebRTC sync on operator dashboard routes
+    const isExcludedRoute = location.pathname === '/' || location.pathname === '/simulator/mobile';
+    if (isExcludedRoute) return;
+
     simulationEngine.start();
     const sync = createControlSync('desktop', {
       onCommand: (command: ControlCommand) => {
@@ -35,6 +39,7 @@ function DesktopControlBridge() {
         if (command.type === 'parameter:target') store.updateSettings({ targetTablets: command.value });
       },
     });
+
     const unsubscribe = useSimulationStore.subscribe((state) => {
       const snapshot: ControlSnapshot = {
         systemState: state.systemState,
@@ -45,14 +50,24 @@ function DesktopControlBridge() {
         target: state.settings.targetTablets,
         speed: state.settings.motorRPM,
         interval: state.settings.dispensingInterval,
-        motor: { currentSlot: state.motor.currentSlot, currentAngle: state.motor.currentAngle, speed: state.motor.speed, state: state.motor.state },
+        motor: {
+          currentSlot: state.motor.currentSlot,
+          currentAngle: state.motor.currentAngle,
+          speed: state.motor.speed,
+          state: state.motor.state,
+        },
         sensors: state.sensors,
         events: state.events.slice(0, 8),
         simTime: state.simTime.toISOString(),
       };
       sync.publish(snapshot);
     });
-    return () => { unsubscribe(); sync.close(); simulationEngine.stop(); };
+
+    return () => {
+      unsubscribe();
+      sync.close();
+      simulationEngine.stop();
+    };
   }, [location.pathname]);
 
   return null;
@@ -63,20 +78,34 @@ export default function App() {
     <BrowserRouter>
       <DesktopControlBridge />
       <Routes>
+        {/* Public Landing Page */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Remote Mobile Handheld Control Route */}
         <Route path="/simulator/mobile" element={<MobileControlPage />} />
-        <Route path="/" element={<AppLayout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="simulator" element={<SimulatorPage />} />
-          <Route path="mechanism" element={<MechanismPage />} />
-          <Route path="medicines" element={<MedicinesPage />} />
-          <Route path="schedule" element={<SchedulePage />} />
-          <Route path="inventory" element={<InventoryPage />} />
-          <Route path="sensors" element={<SensorsPage />} />
-          <Route path="events" element={<EventsPage />} />
-          <Route path="analytics" element={<AnalyticsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+
+        {/* Protected All-Access Operator Dashboard Suite */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/simulator" element={<SimulatorPage />} />
+          <Route path="/mechanism" element={<MechanismPage />} />
+          <Route path="/medicines" element={<MedicinesPage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/sensors" element={<SensorsPage />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
+
+        {/* Catch-all route redirects to landing page */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

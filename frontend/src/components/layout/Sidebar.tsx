@@ -11,6 +11,8 @@ import {
   Wrench,
   Settings,
   ClipboardList,
+  Home,
+  ChevronRight,
 } from 'lucide-react';
 
 const navItems = [
@@ -28,18 +30,18 @@ const navItems = [
 
 export function Sidebar() {
   return (
-    <aside className="w-16 lg:w-60 flex flex-col bg-[#F9F9F7] border-r border-[#111111] shrink-0 select-none">
+    <aside className="w-16 lg:w-64 flex flex-col bg-white border-r border-slate-200 shrink-0 select-none z-10 shadow-sm">
       {/* Operator sequence header */}
-      <div className="p-4 border-b border-[#111111] bg-white flex items-center gap-3">
-        <div className="w-8 h-8 border border-[#111111] flex items-center justify-center bg-[#111111] text-[#F9F9F7] shrink-0">
-          <ClipboardList size={16} />
+      <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center font-bold shrink-0">
+          <ClipboardList size={16} strokeWidth={2} />
         </div>
         <div className="hidden lg:block">
-          <div className="text-xs font-serif font-black uppercase tracking-widest text-[#111111]">
-            OPERATOR FLOW
+          <div className="text-xs font-display font-black uppercase tracking-wider text-slate-900">
+            OPERATOR PIPELINE
           </div>
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[#737373]">
-            Follow in order
+          <div className="text-[10px] font-mono uppercase tracking-wider text-sky-700 font-semibold">
+            SEQUENCE 01 → 10
           </div>
         </div>
       </div>
@@ -51,41 +53,58 @@ export function Sidebar() {
             key={path}
             to={path}
             className={({ isActive }) =>
-              `group flex items-center gap-3 px-3 py-2.5 text-xs font-mono uppercase tracking-wider border transition-all duration-150 ${
+              `group flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all duration-150 ${
                 isActive
-                  ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
-                  : 'bg-transparent text-[#111111] border-transparent hover:bg-white hover:border-[#111111] hover:text-[#111111]'
+                  ? 'bg-sky-50 border-l-4 border-sky-600 text-sky-800 font-bold shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                <span
-                  className={`text-[10px] font-bold shrink-0 ${
-                    isActive ? 'text-[#CC0000]' : 'text-[#737373] group-hover:text-[#CC0000]'
-                  }`}
-                >
-                  {section}.
-                </span>
-                <Icon size={16} className="shrink-0" />
-                <span className="hidden lg:inline font-sans font-semibold tracking-normal text-sm">
-                  {label}
-                </span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`text-[10px] font-bold shrink-0 ${
+                      isActive ? 'text-sky-700' : 'text-slate-400 group-hover:text-slate-600'
+                    }`}
+                  >
+                    {section}.
+                  </span>
+                  <Icon
+                    size={16}
+                    strokeWidth={isActive ? 2 : 1.5}
+                    className={`shrink-0 ${isActive ? 'text-sky-600' : 'text-slate-500 group-hover:text-slate-800'}`}
+                  />
+                  <span className="hidden lg:inline font-sans font-medium tracking-normal text-sm text-slate-800 group-hover:text-slate-900 truncate">
+                    {label}
+                  </span>
+                </div>
+                {isActive && (
+                  <ChevronRight size={14} className="hidden lg:inline text-sky-600" />
+                )}
               </>
             )}
           </NavLink>
         ))}
       </nav>
 
-      {/* Footer guide */}
-      <div className="p-3 border-t border-[#111111] bg-[#F5F5F5]">
-        <div className="hidden lg:block text-[10px] font-mono text-[#737373] uppercase tracking-wider leading-relaxed">
-          <span className="text-[#111111] font-bold">RUN ORDER 1.0</span>
+      {/* Footer guide & Landing page link */}
+      <div className="p-3 border-t border-slate-200 bg-slate-50/70 space-y-2">
+        <NavLink
+          to="/"
+          className="flex items-center justify-center lg:justify-start gap-2 p-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 transition-all text-[10px] font-mono uppercase tracking-wider font-bold shadow-sm"
+          title="Return to Public Landing Page"
+        >
+          <Home size={13} strokeWidth={2} className="text-sky-600" />
+          <span className="hidden lg:inline">PUBLIC FRONT PAGE</span>
+        </NavLink>
+        <div className="hidden lg:block text-[9px] font-mono text-slate-500 uppercase tracking-wider leading-relaxed">
+          <span className="text-slate-800 font-bold">DIGITAL TWIN V2.0</span>
           <br />
-          Setup → Run → Review
+          Telemetry: Setup → Actuate → Audit
         </div>
-        <div className="lg:hidden text-center text-[10px] font-mono font-bold text-[#111111]">
-          v1.0
+        <div className="lg:hidden text-center text-[10px] font-mono font-bold text-sky-700">
+          v2.0
         </div>
       </div>
     </aside>

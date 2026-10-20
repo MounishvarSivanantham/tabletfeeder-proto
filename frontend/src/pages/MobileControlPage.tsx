@@ -25,27 +25,228 @@ export function MobileControlPage() {
   const progress = state.target > 0 ? Math.min(100, Math.round((state.totalDispensed / state.target) * 100)) : 0;
   const status = state.emergencyStopActive ? 'EMERGENCY STOP' : state.isRunning ? 'RUNNING' : state.systemState;
 
-  return <main className="mobile-control min-h-screen overflow-y-auto">
-    <div className="mobile-frame">
-      <header className="mobile-header"><div><span className="mobile-kicker">REMOTE OPERATOR // 01</span><h1>TABLET FEEDER</h1></div><div className={connected ? 'mobile-link live' : 'mobile-link'}>{connected ? <Wifi size={15} /> : <WifiOff size={15} />} {connected ? 'CONNECTED' : 'OFFLINE'}</div></header>
-      {!connected && <div className="mobile-banner warning"><AlertTriangle size={16} /> CONNECTION LOST · SIMULATION CONTINUES ON HOST</div>}
-      <section className="mobile-status"><div><span className="mobile-label">MACHINE STATUS</span><strong className={state.emergencyStopActive ? 'danger-text' : ''}>{status}</strong></div><div className="status-glyph"><Gauge size={24} /><span>SLOT P{state.motor.currentSlot}</span></div></section>
+  return (
+    <main className="min-h-screen bg-white text-black font-body overflow-y-auto p-4 sm:p-6 select-none relative">
+      <div className="max-w-md mx-auto space-y-6">
+        {/* Header */}
+        <header className="border-b-4 border-black pb-4 flex items-center justify-between">
+          <div>
+            <span className="font-mono text-[10px] font-bold tracking-widest uppercase text-[#525252] block">
+              REMOTE OPERATOR // 01
+            </span>
+            <h1 className="font-serif font-black text-2xl uppercase tracking-tight text-black">
+              TABLET FEEDER
+            </h1>
+          </div>
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold border-2 border-black px-2.5 py-1 bg-white">
+            {connected ? <Wifi size={14} strokeWidth={1.5} /> : <WifiOff size={14} strokeWidth={1.5} />}
+            <span>{connected ? 'CONNECTED' : 'OFFLINE'}</span>
+          </div>
+        </header>
 
-      <section className="mobile-hero-stat"><span className="mobile-label">DISPENSING CONTROL</span><div className="mobile-count"><strong>{state.totalDispensed}</strong><span>/ {state.target}</span></div><div className="mobile-progress"><span style={{ width: `${progress}%` }} /></div><div className="mobile-stat-row"><span>{progress}% COMPLETE</span><span>{remaining} REMAINING</span></div></section>
+        {!connected && (
+          <div className="border-2 border-black bg-black text-white p-3 font-mono text-xs flex items-center gap-2">
+            <AlertTriangle size={15} strokeWidth={1.5} />
+            <span>CONNECTION LOST • SIMULATION CONTINUES ON HOST</span>
+          </div>
+        )}
 
-      <section className="mobile-grid">
-        <label><span className="mobile-label">TARGET TABLETS</span><select value={state.target} onChange={(event) => send({ type: 'parameter:target', value: Number(event.target.value) })}><option value={10}>10</option><option value={25}>25</option><option value={50}>50</option><option value={100}>100</option><option value={250}>250</option></select></label>
-        <label><span className="mobile-label">FEEDING SPEED</span><select value={state.speed} onChange={(event) => send({ type: 'parameter:speed', value: Number(event.target.value) })}><option value={20}>20 RPM · SLOW</option><option value={40}>40 RPM · NORMAL</option><option value={60}>60 RPM · FAST</option><option value={80}>80 RPM</option><option value={100}>100 RPM</option></select></label>
-        <label><span className="mobile-label">DISPENSING INTERVAL</span><select value={state.interval} onChange={(event) => send({ type: 'parameter:interval', value: Number(event.target.value) })}><option value={0.5}>0.5 SEC</option><option value={1}>1 SEC</option><option value={2}>2 SEC</option><option value={3}>3 SEC</option><option value={5}>5 SEC</option><option value={10}>10 SEC</option></select></label>
-        <div className="metric"><span className="mobile-label">REJECTED</span><strong>{state.totalFailed}</strong></div>
-      </section>
+        {/* Status Section */}
+        <section className="border-2 border-black p-4 flex items-center justify-between bg-white">
+          <div>
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#525252] block">
+              MACHINE STATUS
+            </span>
+            <strong className="font-serif font-black text-xl uppercase tracking-tight block mt-0.5">
+              {status}
+            </strong>
+          </div>
+          <div className="text-right font-mono text-xs font-bold border-l-2 border-black pl-4">
+            <Gauge size={22} strokeWidth={1.5} className="ml-auto mb-1 text-black" />
+            <span>SLOT P{state.motor.currentSlot}</span>
+          </div>
+        </section>
 
-      <section className="mobile-actions"><button className="action start" onClick={() => send({ type: state.isRunning ? 'simulation:pause' : 'simulation:start' })} disabled={state.emergencyStopActive}>{state.isRunning ? <Pause size={20} /> : <Play size={20} />} {state.isRunning ? 'PAUSE' : 'START'}</button><button className="action stop" onClick={() => send({ type: 'simulation:stop' })}><Square size={18} /> STOP</button><button className="action emergency" onClick={() => setConfirmStop(true)}><ShieldAlert size={18} /> EMERGENCY STOP</button></section>
+        {/* Hero Dispense Progress Card (DNA: Inverted black section) */}
+        <section className="bg-black text-white p-6 border-2 border-black relative overflow-hidden">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-white/70 block">
+            DISPENSING CONTROL REGISTER
+          </span>
+          <div className="flex items-baseline gap-2 my-2">
+            <strong className="font-serif font-black text-5xl leading-none">{state.totalDispensed}</strong>
+            <span className="font-mono text-lg text-white/70">/ {state.target}</span>
+          </div>
+          <div className="h-2.5 w-full bg-white/20 border border-white my-3">
+            <div className="h-full bg-white transition-all duration-100" style={{ width: `${progress}%` }} />
+          </div>
+          <div className="flex justify-between font-mono text-xs text-white/80 pt-1">
+            <span>{progress}% COMPLETE</span>
+            <span>{remaining} REMAINING</span>
+          </div>
+        </section>
 
-      <section className="mobile-panel"><div className="panel-heading"><span>LIVE FEEDER STATUS</span><RotateCw size={16} className={state.isRunning ? 'spin' : ''} /></div><div className="readout-grid"><div><span>ROTATION</span><strong>{state.motor.currentAngle.toFixed(0)}°</strong></div><div><span>ACTIVE SLOT</span><strong>P{state.motor.currentSlot}</strong></div><div><span>SENSOR</span><strong>{state.sensors.tabletDetected}</strong></div><div><span>HOPPER</span><strong>{state.sensors.slotOccupied}</strong></div></div></section>
-      <section className="mobile-panel"><div className="panel-heading"><span>RECENT EVENTS</span><Link2 size={15} /></div>{state.events.length === 0 ? <p className="empty-events">Waiting for host telemetry...</p> : state.events.slice(0, 4).map((event) => <div className="mobile-event" key={event.id}><span className={event.severity === 'ERROR' || event.severity === 'CRITICAL' ? 'event-dot alert' : 'event-dot'} />{event.description}</div>)}</section>
-      <footer className="mobile-footer">HOST STATE · {new Date(state.simTime).toLocaleTimeString()} · SHARED CONTROL CHANNEL</footer>
-    </div>
-    {confirmStop && <div className="mobile-dialog-backdrop"><div className="mobile-dialog"><ShieldAlert size={26} /><h2>EMERGENCY STOP?</h2><p>This will immediately stop the feeder simulation.</p><div><button onClick={() => setConfirmStop(false)}>CANCEL</button><button className="danger-button" onClick={() => { send({ type: 'simulation:emergency-stop' }); setConfirmStop(false); }}>EMERGENCY STOP</button></div></div></div>}
-  </main>;
+        {/* Control Grid Options */}
+        <section className="grid grid-cols-2 gap-3 text-xs font-mono">
+          <label className="border-2 border-black p-3 flex flex-col justify-between bg-white">
+            <span className="text-[10px] font-bold uppercase text-[#525252] block mb-2">TARGET TABLETS</span>
+            <select
+              value={state.target}
+              onChange={(e) => send({ type: 'parameter:target', value: Number(e.target.value) })}
+              className="bg-white border-b-2 border-black font-mono font-bold text-sm outline-none w-full py-1"
+            >
+              <option value={10}>10 UNITS</option>
+              <option value={25}>25 UNITS</option>
+              <option value={50}>50 UNITS</option>
+              <option value={100}>100 UNITS</option>
+              <option value={250}>250 UNITS</option>
+            </select>
+          </label>
+
+          <label className="border-2 border-black p-3 flex flex-col justify-between bg-white">
+            <span className="text-[10px] font-bold uppercase text-[#525252] block mb-2">FEEDING SPEED</span>
+            <select
+              value={state.speed}
+              onChange={(e) => send({ type: 'parameter:speed', value: Number(e.target.value) })}
+              className="bg-white border-b-2 border-black font-mono font-bold text-sm outline-none w-full py-1"
+            >
+              <option value={20}>20 RPM (SLOW)</option>
+              <option value={40}>40 RPM (NOMINAL)</option>
+              <option value={60}>60 RPM (RAPID)</option>
+              <option value={80}>80 RPM</option>
+              <option value={100}>100 RPM</option>
+            </select>
+          </label>
+
+          <label className="border-2 border-black p-3 flex flex-col justify-between bg-white">
+            <span className="text-[10px] font-bold uppercase text-[#525252] block mb-2">INTERVAL</span>
+            <select
+              value={state.interval}
+              onChange={(e) => send({ type: 'parameter:interval', value: Number(e.target.value) })}
+              className="bg-white border-b-2 border-black font-mono font-bold text-sm outline-none w-full py-1"
+            >
+              <option value={0.5}>0.5 SEC</option>
+              <option value={1}>1.0 SEC</option>
+              <option value={2}>2.0 SEC</option>
+              <option value={3}>3.0 SEC</option>
+              <option value={5}>5.0 SEC</option>
+              <option value={10}>10.0 SEC</option>
+            </select>
+          </label>
+
+          <div className="border-2 border-black p-3 flex flex-col justify-between bg-white">
+            <span className="text-[10px] font-bold uppercase text-[#525252] block mb-1">REJECTED</span>
+            <strong className="font-serif font-black text-3xl">{state.totalFailed}</strong>
+          </div>
+        </section>
+
+        {/* Primary Actions */}
+        <section className="space-y-3 pt-2">
+          <button
+            onClick={() => send({ type: state.isRunning ? 'simulation:pause' : 'simulation:start' })}
+            disabled={state.emergencyStopActive}
+            className="btn-primary w-full min-h-[48px] text-sm flex items-center justify-center gap-2"
+          >
+            {state.isRunning ? <><Pause size={18} strokeWidth={1.5} /> PAUSE FEEDER</> : <><Play size={18} strokeWidth={1.5} /> START FEEDER</>}
+          </button>
+
+          <button
+            onClick={() => send({ type: 'simulation:stop' })}
+            className="btn-secondary w-full min-h-[48px] text-sm flex items-center justify-center gap-2"
+          >
+            <Square size={16} strokeWidth={1.5} /> STOP FEEDER
+          </button>
+
+          <button
+            onClick={() => setConfirmStop(true)}
+            className="btn-danger w-full min-h-[48px] text-sm flex items-center justify-center gap-2"
+          >
+            <ShieldAlert size={18} strokeWidth={1.5} /> EMERGENCY HALT
+          </button>
+        </section>
+
+        {/* Live Feeder Readout Panel */}
+        <section className="border-2 border-black p-5 bg-white">
+          <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-3 font-mono text-xs font-bold uppercase tracking-widest">
+            <span>LIVE FEEDER TELEMETRY</span>
+            <RotateCw size={14} strokeWidth={1.5} className={state.isRunning ? 'animate-spin' : ''} />
+          </div>
+          <div className="grid grid-cols-2 gap-4 font-mono text-xs">
+            <div>
+              <span className="text-[10px] text-[#525252] uppercase block">ROTATION</span>
+              <strong className="text-base font-black text-black">{state.motor.currentAngle.toFixed(0)}°</strong>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#525252] uppercase block">ACTIVE SLOT</span>
+              <strong className="text-base font-black text-black">P{state.motor.currentSlot}</strong>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#525252] uppercase block">DROP SENSOR</span>
+              <strong className="text-base font-black text-black">{state.sensors.tabletDetected}</strong>
+            </div>
+            <div>
+              <span className="text-[10px] text-[#525252] uppercase block">POCKET HOPPER</span>
+              <strong className="text-base font-black text-black">{state.sensors.slotOccupied}</strong>
+            </div>
+          </div>
+        </section>
+
+        {/* Events Feed */}
+        <section className="border-2 border-black p-5 bg-white">
+          <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-3 font-mono text-xs font-bold uppercase tracking-widest">
+            <span>RECENT AUDIT EVENTS</span>
+            <Link2 size={14} strokeWidth={1.5} />
+          </div>
+          {state.events.length === 0 ? (
+            <p className="font-body italic text-xs text-[#525252]">Waiting for host telemetry stream...</p>
+          ) : (
+            <div className="space-y-2 text-xs font-mono">
+              {state.events.slice(0, 4).map((event) => (
+                <div key={event.id} className="border-b border-[#E5E5E5] pb-1.5 last:border-b-0 flex items-start gap-2">
+                  <span className="w-2 h-2 mt-1 bg-black shrink-0" />
+                  <span className="flex-1 font-body text-black leading-tight">{event.description}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Footer */}
+        <footer className="border-t-2 border-black pt-3 pb-6 text-center font-mono text-[10px] uppercase tracking-wider text-[#525252]">
+          HOST STATE • {new Date(state.simTime).toLocaleTimeString()} • PRIMARY SYNC
+        </footer>
+      </div>
+
+      {/* Emergency Stop Dialog */}
+      {confirmStop && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="bg-white border-4 border-black p-6 w-full max-w-sm">
+            <ShieldAlert size={28} strokeWidth={1.5} className="text-black mb-2" />
+            <h2 className="font-serif font-black text-2xl uppercase tracking-tight text-black">
+              EMERGENCY STOP?
+            </h2>
+            <p className="font-body text-xs text-[#525252] mt-2 leading-relaxed">
+              This will immediately disengage the stepper drive and halt all active dispensing cycles.
+            </p>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setConfirmStop(false)}
+                className="btn-secondary flex-1"
+              >
+                CANCEL
+              </button>
+              <button
+                onClick={() => {
+                  send({ type: 'simulation:emergency-stop' });
+                  setConfirmStop(false);
+                }}
+                className="btn-primary flex-1"
+              >
+                ENGAGE STOP
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
 }

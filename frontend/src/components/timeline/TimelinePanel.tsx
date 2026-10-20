@@ -14,18 +14,18 @@ export function TimelinePanel() {
   const recent = events.slice(0, 15);
 
   return (
-    <div className="bg-white border border-[#111111] p-3 h-full flex flex-col hard-shadow-hover select-none">
-      <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-2">
-        <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#111111]">
+    <div className="bg-white border-2 border-black p-4 h-full flex flex-col select-none shadow-none">
+      <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+        <span className="font-mono text-xs font-bold uppercase tracking-widest text-black">
           EVENT CHRONICLE
         </span>
-        <span className="text-[10px] font-mono text-[#737373]">RECENT</span>
+        <span className="text-[10px] font-mono text-[#525252] uppercase">RECENT 15</span>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-1">
         {recent.length === 0 ? (
-          <div className="text-xs font-serif italic text-[#737373] text-center py-6">
-            Chronicle empty
+          <div className="text-xs font-serif italic text-[#525252] text-center py-6">
+            Chronicle empty. All mechanisms nominal.
           </div>
         ) : (
           recent.map((event) => {
@@ -39,19 +39,24 @@ export function TimelinePanel() {
             return (
               <div
                 key={event.id}
-                className={`flex items-start gap-2 py-1.5 px-1.5 border-b border-[#E5E5E0] last:border-b-0 text-xs ${
-                  isError ? 'bg-[#CC0000]/5 text-[#CC0000]' : 'text-[#111111]'
+                className={`flex items-start gap-2.5 py-2 px-2 border-b border-[#E5E5E5] last:border-b-0 text-xs transition-colors duration-100 ${
+                  isError
+                    ? 'bg-black text-white font-bold'
+                    : isWarning
+                    ? 'bg-[#F5F5F5] text-black'
+                    : 'text-black hover:bg-[#F5F5F5]'
                 }`}
               >
                 <Icon
-                  size={12}
-                  className={`mt-0.5 shrink-0 ${
-                    isError ? 'text-[#CC0000]' : isWarning ? 'text-[#737373]' : 'text-[#111111]'
-                  }`}
+                  size={13}
+                  strokeWidth={1.5}
+                  className={`mt-0.5 shrink-0 ${isError ? 'text-white' : 'text-black'}`}
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="font-sans font-medium truncate">{event.description}</div>
-                  <div className="font-mono text-[10px] text-[#737373]">{time}</div>
+                  <div className="font-body font-medium truncate">{event.description}</div>
+                  <div className={`font-mono text-[10px] ${isError ? 'text-white/70' : 'text-[#525252]'}`}>
+                    {time}
+                  </div>
                 </div>
               </div>
             );
@@ -61,4 +66,3 @@ export function TimelinePanel() {
     </div>
   );
 }
-
