@@ -1,21 +1,20 @@
 import express from 'express';
-import http from 'http';
-import os from 'os';
 import cors from 'cors';
 import { medicinesRouter } from './routes/medicines';
 import { schedulesRouter } from './routes/schedules';
 import { inventoryRouter } from './routes/inventory';
 import { eventsRouter } from './routes/events';
 import { simulationRouter } from './routes/simulation';
-import { attachControlHub } from './realtime/controlHub';
+import { authRouter } from './routes/auth';
+import { prescriptionsRouter } from './routes/prescriptions';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -23,27 +22,22 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Routes
+app.use('/api/auth', authRouter);
+app.use('/api/prescriptions', prescriptionsRouter);
 app.use('/api/medicines', medicinesRouter);
 app.use('/api/schedules', schedulesRouter);
 app.use('/api/inventory', inventoryRouter);
 app.use('/api/events', eventsRouter);
 app.use('/api/simulation', simulationRouter);
 
-app.get('/api/mobile/access', (_req, res) => {
-  const addresses = Object.values(os.networkInterfaces()).flatMap((entries) => entries ?? [])
-    .filter((entry) => entry.family === 'IPv4' && !entry.internal).map((entry) => entry.address);
-  res.json({ address: addresses[0] ?? null });
-});
-
 // Global error handler
-app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('[ERROR]', err.message);
-  res.status(500).json({ error: err.message || 'Internal server error' });
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('[ERROR]', err.message || err);
+  const status = err.type === 'entity.too.large' ? 413 : (err.status || 500);
+  res.status(status).json({ error: err.message || 'Internal server error' });
 });
 
-const server = http.createServer(app);
-attachControlHub(server);
-server.listen(PORT, () => {
+app.listen(PORT, () => {
   console.log(`Smart Tablet Feeder API running on http://localhost:${PORT}`);
 });
 

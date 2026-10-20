@@ -20,7 +20,10 @@ export class ScheduleService {
     medicineId: string;
     slotId: number;
     time: string;
+    period?: string;
+    mealTiming?: string;
     quantity?: number;
+    monthlyRequirement?: number;
     frequency?: string;
     enabled?: boolean;
   }) {
@@ -30,7 +33,7 @@ export class ScheduleService {
     });
   }
 
-  update(id: string, data: Partial<{ time: string; quantity: number; frequency: string; enabled: boolean; lastDispensed: Date }>) {
+  update(id: string, data: Partial<{ time: string; period: string; mealTiming: string; quantity: number; monthlyRequirement: number; frequency: string; enabled: boolean; lastDispensed: Date }>) {
     return prisma.doseSchedule.update({
       where: { id },
       data,

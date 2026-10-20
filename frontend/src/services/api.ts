@@ -6,6 +6,80 @@ const api = axios.create({
   timeout: 10000,
 });
 
+// --- Auth & Device Pairing ---
+export const authApi = {
+  verifyDevice: (deviceUid: string) =>
+    api.post<{
+      valid: boolean;
+      deviceUid: string;
+      model: string;
+      isPaired: boolean;
+      pairedUserEmail?: string | null;
+    }>('/api/auth/verify-device', { deviceUid }).then((r) => r.data),
+
+  register: (data: { deviceUid: string; email: string; password: string; fullName: string; phone?: string }) =>
+    api.post<{
+      message: string;
+      user: { id: string; email: string; fullName: string };
+      device: { deviceUid: string; model: string };
+    }>('/api/auth/register', data).then((r) => r.data),
+
+  login: (data: { email: string; password: string }) =>
+    api.post<{
+      message: string;
+      user: { id: string; email: string; fullName: string; phone?: string };
+      device: { deviceUid: string; model: string } | null;
+    }>('/api/auth/login', data).then((r) => r.data),
+
+  forgotPassword: (email: string) =>
+    api.post<{ success: boolean; message: string; demoResetToken?: string }>('/api/auth/forgot-password', { email }).then((r) => r.data),
+
+  resetPassword: (data: { email: string; resetToken: string; newPassword: string }) =>
+    api.post<{ success: boolean; message: string }>('/api/auth/reset-password', data).then((r) => r.data),
+};
+
+// --- AI Prescription ---
+export interface ExtractedMedicationDto {
+  name: string;
+  dosage: number;
+  unit: string;
+  tabletType: 'round' | 'oval' | 'capsule';
+  color: string;
+  periods: Array<'MORNING' | 'AFTERNOON' | 'NIGHT'>;
+  mealTiming: 'BEFORE_FOOD' | 'AFTER_FOOD';
+  quantityPerDose: number;
+  recommendedSlot: number;
+  dosesPerDay: number;
+  monthlyRequirement: number;
+  slotCapacity: number;
+  initialFillCount: number;
+  estimatedRefills: number;
+}
+
+export const prescriptionsApi = {
+  analyze: (data: { imageUrl?: string; rawText?: string; sampleType?: string }) =>
+    api.post<{
+      analysisId: string;
+      prescriptionImage: string;
+      confidenceScore: number;
+      patientName: string;
+      doctorName: string;
+      dateParsed: string;
+      extractedMedications: ExtractedMedicationDto[];
+      totalSlotsRequired: number;
+      summary: string;
+    }>('/api/prescriptions/analyze', data).then((r) => r.data),
+
+  authorize: (data: { medications: ExtractedMedicationDto[]; userId?: string }) =>
+    api.post<{
+      success: boolean;
+      message: string;
+      prescriptionId: string;
+      medicinesCount: number;
+      schedulesCount: number;
+    }>('/api/prescriptions/authorize', data).then((r) => r.data),
+};
+
 // --- Medicines ---
 export const medicinesApi = {
   getAll: () => api.get<Medicine[]>('/api/medicines').then((r) => r.data),

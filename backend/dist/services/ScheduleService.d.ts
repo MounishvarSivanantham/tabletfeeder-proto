@@ -3,23 +3,27 @@ export declare class ScheduleService {
         medicine: {
             name: string;
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            prescriptionId: string | null;
             dosage: number;
             unit: string;
             tabletType: string;
             color: string;
             lowStockThreshold: number;
             active: boolean;
-            createdAt: Date;
-            updatedAt: Date;
         };
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
         medicineId: string;
-        quantity: number;
         slotId: number;
         time: string;
+        period: string;
+        mealTiming: string;
+        quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date | null;
@@ -28,23 +32,27 @@ export declare class ScheduleService {
         medicine: {
             name: string;
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            prescriptionId: string | null;
             dosage: number;
             unit: string;
             tabletType: string;
             color: string;
             lowStockThreshold: number;
             active: boolean;
-            createdAt: Date;
-            updatedAt: Date;
         };
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
         medicineId: string;
-        quantity: number;
         slotId: number;
         time: string;
+        period: string;
+        mealTiming: string;
+        quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date | null;
@@ -53,37 +61,47 @@ export declare class ScheduleService {
         medicineId: string;
         slotId: number;
         time: string;
+        period?: string;
+        mealTiming?: string;
         quantity?: number;
+        monthlyRequirement?: number;
         frequency?: string;
         enabled?: boolean;
     }): import(".prisma/client").Prisma.Prisma__DoseScheduleClient<{
         medicine: {
             name: string;
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            prescriptionId: string | null;
             dosage: number;
             unit: string;
             tabletType: string;
             color: string;
             lowStockThreshold: number;
             active: boolean;
-            createdAt: Date;
-            updatedAt: Date;
         };
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
         medicineId: string;
-        quantity: number;
         slotId: number;
         time: string;
+        period: string;
+        mealTiming: string;
+        quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import(".prisma/client").Prisma.PrismaClientOptions>;
     update(id: string, data: Partial<{
         time: string;
+        period: string;
+        mealTiming: string;
         quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date;
@@ -91,23 +109,27 @@ export declare class ScheduleService {
         medicine: {
             name: string;
             id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            prescriptionId: string | null;
             dosage: number;
             unit: string;
             tabletType: string;
             color: string;
             lowStockThreshold: number;
             active: boolean;
-            createdAt: Date;
-            updatedAt: Date;
         };
     } & {
         id: string;
         createdAt: Date;
         updatedAt: Date;
         medicineId: string;
-        quantity: number;
         slotId: number;
         time: string;
+        period: string;
+        mealTiming: string;
+        quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date | null;
@@ -117,9 +139,12 @@ export declare class ScheduleService {
         createdAt: Date;
         updatedAt: Date;
         medicineId: string;
-        quantity: number;
         slotId: number;
         time: string;
+        period: string;
+        mealTiming: string;
+        quantity: number;
+        monthlyRequirement: number;
         frequency: string;
         enabled: boolean;
         lastDispensed: Date | null;

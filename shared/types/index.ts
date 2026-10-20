@@ -55,6 +55,21 @@ export type EventType =
 export type OperatingMode = 'AUTO' | 'MANUAL';
 
 export type DoseFrequency = 'ONCE' | 'DAILY' | 'MULTIPLE_DAILY';
+export type DosePeriod = 'MORNING' | 'AFTERNOON' | 'NIGHT';
+export type MealTiming = 'BEFORE_FOOD' | 'AFTER_FOOD' | 'WITH_FOOD';
+
+export interface DeviceInfo {
+  deviceUid: string;
+  model: string;
+  isPaired?: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  fullName: string;
+  phone?: string;
+}
 
 export interface TabletSlot {
   id: number; // 1-10
@@ -83,7 +98,10 @@ export interface DoseSchedule {
   medicineName?: string;
   slotId: number;
   time: string; // HH:MM
+  period?: DosePeriod;
+  mealTiming?: MealTiming;
   quantity: number;
+  monthlyRequirement?: number;
   frequency: DoseFrequency;
   enabled: boolean;
   lastDispensed?: string;
