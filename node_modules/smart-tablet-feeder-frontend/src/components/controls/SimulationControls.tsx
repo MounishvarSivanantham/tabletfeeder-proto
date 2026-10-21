@@ -22,64 +22,76 @@ export function SimulationControls() {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-white border border-[#111111] hard-shadow-hover select-none shrink-0">
+    <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-white border-2 border-black select-none shrink-0 shadow-none">
       <div className="flex flex-wrap items-center gap-3">
         {/* Mode Selector */}
-        <div className="flex border border-[#111111] bg-[#F9F9F7]">
+        <div className="flex border-2 border-black bg-white">
           <button
             onClick={() => setMode('AUTO')}
-            className={`px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors ${
+            className={`px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors duration-100 ${
               mode === 'AUTO'
-                ? 'bg-[#111111] text-[#F9F9F7]'
-                : 'text-[#111111] hover:bg-[#E5E5E0]'
+                ? 'bg-black text-white'
+                : 'text-black hover:bg-black hover:text-white'
             }`}
           >
             AUTO SEQUENCE
           </button>
           <button
             onClick={() => setMode('MANUAL')}
-            className={`px-3 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors border-l border-[#111111] ${
+            className={`px-3.5 py-2 text-xs font-mono font-bold uppercase tracking-wider transition-colors duration-100 border-l-2 border-black ${
               mode === 'MANUAL'
-                ? 'bg-[#111111] text-[#F9F9F7]'
-                : 'text-[#111111] hover:bg-[#E5E5E0]'
+                ? 'bg-black text-white'
+                : 'text-black hover:bg-black hover:text-white'
             }`}
           >
             MANUAL OVERRIDE
           </button>
         </div>
 
-        <div className="h-6 w-[1px] bg-[#E5E5E0] hidden sm:block" />
+        <div className="h-6 w-[2px] bg-black hidden sm:block" />
 
         {/* Start / Pause Engine */}
         <button
           onClick={isRunning ? stopEngine : startEngine}
           className={`btn-base ${
             isRunning
-              ? 'bg-[#111111] text-[#F9F9F7] hover:bg-white hover:text-[#111111]'
-              : 'bg-white text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]'
+              ? 'bg-black text-white hover:bg-white hover:text-black border-2 border-black'
+              : 'bg-white text-black hover:bg-black hover:text-white border-2 border-black'
           }`}
           disabled={disabled}
         >
-          {isRunning ? <><Pause size={14} /> PAUSE ENGINE</> : <><Play size={14} /> START ENGINE</>}
+          {isRunning ? (
+            <>
+              <Pause size={14} strokeWidth={1.5} />
+              <span>PAUSE ENGINE</span>
+            </>
+          ) : (
+            <>
+              <Play size={14} strokeWidth={1.5} />
+              <span>START ENGINE</span>
+            </>
+          )}
         </button>
 
         {/* Rotary Stepper Controls */}
-        <div className="flex border border-[#111111]">
+        <div className="flex border-2 border-black">
           <button
             onClick={rotateLeft}
             disabled={disabled || isDispensing}
-            className="px-3 py-2 text-xs font-mono font-bold flex items-center gap-1 bg-white hover:bg-[#111111] hover:text-white transition-colors disabled:opacity-40"
+            className="px-3.5 py-2 text-xs font-mono font-bold flex items-center gap-1.5 bg-white text-black hover:bg-black hover:text-white transition-colors duration-100 disabled:opacity-30"
             title="Step Counter-Clockwise 36°"
           >
-            <ChevronLeft size={14} /> CCW
+            <ChevronLeft size={14} strokeWidth={1.5} />
+            <span>CCW</span>
           </button>
           <button
             onClick={rotateRight}
             disabled={disabled || isDispensing}
-            className="px-3 py-2 text-xs font-mono font-bold flex items-center gap-1 bg-white border-l border-[#111111] hover:bg-[#111111] hover:text-white transition-colors disabled:opacity-40"
+            className="px-3.5 py-2 text-xs font-mono font-bold flex items-center gap-1.5 bg-white text-black border-l-2 border-black hover:bg-black hover:text-white transition-colors duration-100 disabled:opacity-30"
             title="Step Clockwise 36°"
           >
-            CW <ChevronRight size={14} />
+            <span>CW</span>
+            <ChevronRight size={14} strokeWidth={1.5} />
           </button>
         </div>
 
@@ -90,7 +102,8 @@ export function SimulationControls() {
           className="btn-primary"
           title={canDispense ? 'Actuate dispense sequence' : 'Slot empty or operation in progress'}
         >
-          <Zap size={14} /> DISPENSE DOSE
+          <Zap size={14} strokeWidth={1.5} />
+          <span>DISPENSE DOSE</span>
         </button>
 
         {/* Home Zero */}
@@ -100,7 +113,8 @@ export function SimulationControls() {
           className="btn-secondary"
           title="Return carousel to Hall-effect Zero Sensor"
         >
-          <Home size={14} /> ZERO
+          <Home size={14} strokeWidth={1.5} />
+          <span>ZERO</span>
         </button>
 
         {/* Reset */}
@@ -110,7 +124,8 @@ export function SimulationControls() {
           className="btn-ghost"
           title="Reset simulation parameters"
         >
-          <RotateCcw size={14} /> RE-INIT
+          <RotateCcw size={14} strokeWidth={1.5} />
+          <span>RE-INIT</span>
         </button>
       </div>
 
@@ -121,4 +136,3 @@ export function SimulationControls() {
     </div>
   );
 }
-

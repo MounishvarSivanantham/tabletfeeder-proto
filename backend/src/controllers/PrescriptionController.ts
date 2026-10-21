@@ -23,21 +23,121 @@ export class PrescriptionController {
   // Step 1: AI Prescription Analysis (Handles uploaded image or sample clinical Rx)
   async analyze(req: Request, res: Response, next: NextFunction) {
     try {
-      const { imageUrl, rawText } = req.body as {
+      const { imageUrl, rawText, sampleType, extractedMedications, patientName, doctorName } = req.body as {
         imageUrl?: string;
-        sampleType?: 'cardiometabolic' | 'geriatric' | 'general';
+        sampleType?: 'cardiometabolic' | 'post_operative' | 'geriatric' | 'general';
         rawText?: string;
+        extractedMedications?: ExtractedMedication[];
+        patientName?: string;
+        doctorName?: string;
       };
 
-      // In real production, this routes to a Vision LLM / Medical OCR API.
-      // Here we parse clinical text or sample prescriptions with intelligent rule-based parsing
       let parsedMedications: ExtractedMedication[] = [];
+      let finalDoctor = doctorName || 'Dr. Evelyn Reed, MD (Internal Medicine)';
+      let finalPatient = patientName || 'Johnathan Miller';
+      let confidence = 0.98;
 
-      if (rawText && rawText.trim().length > 0) {
+      if (extractedMedications && Array.isArray(extractedMedications) && extractedMedications.length > 0) {
+        // Use medications extracted by client OCR engine
+        parsedMedications = extractedMedications;
+      } else if (rawText && rawText.trim().length > 0) {
         // Parse custom user raw text
-        parsedMedications = PrescriptionController.parseCustomPrescriptionText(rawText);
+        const parsed = PrescriptionController.parseCustomPrescriptionText(rawText);
+        parsedMedications = parsed.medications;
+        if (parsed.doctorName) finalDoctor = parsed.doctorName;
+        if (parsed.patientName) finalPatient = parsed.patientName;
+      } else if (sampleType === 'post_operative') {
+        finalDoctor = 'Dr. Marcus Vance, MS (General Surgery)';
+        finalPatient = 'Sarah Jenkins';
+        parsedMedications = [
+          {
+            name: 'Amoxicillin',
+            dosage: 500,
+            unit: 'mg',
+            tabletType: 'capsule',
+            color: '#3b82f6',
+            periods: ['MORNING', 'AFTERNOON', 'NIGHT'],
+            mealTiming: 'AFTER_FOOD',
+            quantityPerDose: 1,
+            recommendedSlot: 1,
+            dosesPerDay: 3,
+            monthlyRequirement: 90,
+            slotCapacity: 10,
+            initialFillCount: 10,
+            estimatedRefills: 8,
+          },
+          {
+            name: 'Omeprazole',
+            dosage: 20,
+            unit: 'mg',
+            tabletType: 'capsule',
+            color: '#eab308',
+            periods: ['MORNING'],
+            mealTiming: 'BEFORE_FOOD',
+            quantityPerDose: 1,
+            recommendedSlot: 2,
+            dosesPerDay: 1,
+            monthlyRequirement: 30,
+            slotCapacity: 10,
+            initialFillCount: 10,
+            estimatedRefills: 2,
+          },
+        ];
+      } else if (sampleType === 'geriatric') {
+        finalDoctor = 'Dr. Robert Chen, MD (Geriatric Care)';
+        finalPatient = 'Eleanor Wright';
+        parsedMedications = [
+          {
+            name: 'Amlodipine',
+            dosage: 5,
+            unit: 'mg',
+            tabletType: 'round',
+            color: '#f43f5e',
+            periods: ['MORNING'],
+            mealTiming: 'AFTER_FOOD',
+            quantityPerDose: 1,
+            recommendedSlot: 1,
+            dosesPerDay: 1,
+            monthlyRequirement: 30,
+            slotCapacity: 10,
+            initialFillCount: 10,
+            estimatedRefills: 2,
+          },
+          {
+            name: 'Pantoprazole',
+            dosage: 40,
+            unit: 'mg',
+            tabletType: 'oval',
+            color: '#eab308',
+            periods: ['MORNING'],
+            mealTiming: 'BEFORE_FOOD',
+            quantityPerDose: 1,
+            recommendedSlot: 2,
+            dosesPerDay: 1,
+            monthlyRequirement: 30,
+            slotCapacity: 10,
+            initialFillCount: 10,
+            estimatedRefills: 2,
+          },
+          {
+            name: 'Vitamin D3',
+            dosage: 60000,
+            unit: 'iu',
+            tabletType: 'round',
+            color: '#10b981',
+            periods: ['MORNING'],
+            mealTiming: 'AFTER_FOOD',
+            quantityPerDose: 1,
+            recommendedSlot: 3,
+            dosesPerDay: 1,
+            monthlyRequirement: 30,
+            slotCapacity: 10,
+            initialFillCount: 10,
+            estimatedRefills: 2,
+          },
+        ];
       } else {
-        // High-fidelity clinical prescriptions as per user medical scenarios
+        // Default cardiometabolic preset
         parsedMedications = [
           {
             name: 'Metformin HCl',
@@ -45,12 +145,12 @@ export class PrescriptionController {
             unit: 'mg',
             tabletType: 'round',
             color: '#10b981',
-            periods: ['MORNING', 'NIGHT'], // Taken twice a day
+            periods: ['MORNING', 'NIGHT'],
             mealTiming: 'AFTER_FOOD',
             quantityPerDose: 1,
             recommendedSlot: 1,
             dosesPerDay: 2,
-            monthlyRequirement: 60, // 2/day * 30 days = 60
+            monthlyRequirement: 60,
             slotCapacity: 10,
             initialFillCount: 10,
             estimatedRefills: 5,
@@ -61,12 +161,12 @@ export class PrescriptionController {
             unit: 'mg',
             tabletType: 'oval',
             color: '#0284c7',
-            periods: ['NIGHT'], // Taken once a day at bedtime
+            periods: ['NIGHT'],
             mealTiming: 'AFTER_FOOD',
             quantityPerDose: 1,
             recommendedSlot: 2,
             dosesPerDay: 1,
-            monthlyRequirement: 30, // 1/day * 30 days = 30
+            monthlyRequirement: 30,
             slotCapacity: 10,
             initialFillCount: 10,
             estimatedRefills: 2,
@@ -77,12 +177,12 @@ export class PrescriptionController {
             unit: 'mg',
             tabletType: 'round',
             color: '#ec4899',
-            periods: ['MORNING'], // Taken once a day
+            periods: ['MORNING'],
             mealTiming: 'BEFORE_FOOD',
             quantityPerDose: 1,
             recommendedSlot: 3,
             dosesPerDay: 1,
-            monthlyRequirement: 30, // 1/day * 30 days = 30
+            monthlyRequirement: 30,
             slotCapacity: 10,
             initialFillCount: 10,
             estimatedRefills: 2,
@@ -93,9 +193,9 @@ export class PrescriptionController {
       res.json({
         analysisId: uuidv4(),
         prescriptionImage: imageUrl || '/assets/sample-prescription.png',
-        confidenceScore: 0.98,
-        patientName: 'Johnathan Miller',
-        doctorName: 'Dr. Evelyn Reed, MD (Internal Medicine)',
+        confidenceScore: confidence,
+        patientName: finalPatient,
+        doctorName: finalDoctor,
         dateParsed: new Date().toISOString(),
         extractedMedications: parsedMedications,
         totalSlotsRequired: parsedMedications.length,
@@ -118,11 +218,13 @@ export class PrescriptionController {
         return res.status(400).json({ error: 'Medications list is required for authorization' });
       }
 
+      const activeUserId = userId || 'usr-default';
+
       // 1. Create prescription record
       const prescription = await prisma.prescription.create({
         data: {
           id: uuidv4(),
-          userId: userId || 'usr-default',
+          userId: activeUserId,
           imageUrl: '/assets/sample-prescription.png',
           verified: true,
           authorizedAt: new Date(),
@@ -146,7 +248,7 @@ export class PrescriptionController {
             id: uuidv4(),
             prescriptionId: prescription.id,
             name: med.name,
-            dosage: Number(med.dosage),
+            dosage: Number(med.dosage) || 500,
             unit: med.unit || 'mg',
             tabletType: med.tabletType || 'round',
             color: med.color || '#4ade80',
@@ -157,28 +259,29 @@ export class PrescriptionController {
         createdMedicines.push(medicine);
 
         // Update assigned slot in rotary feeder
+        const slotNum = Number(med.recommendedSlot) || 1;
         await prisma.slot.upsert({
-          where: { id: med.recommendedSlot },
+          where: { id: slotNum },
           update: {
             medicineId: medicine.id,
             quantity: med.initialFillCount || 10,
           },
           create: {
-            id: med.recommendedSlot,
+            id: slotNum,
             medicineId: medicine.id,
             quantity: med.initialFillCount || 10,
             capacity: 10,
           },
         });
 
-        // Create individual dose schedules for each period (e.g. MORNING and NIGHT)
-        for (const period of med.periods) {
+        // Create individual dose schedules for each period
+        for (const period of med.periods || ['MORNING']) {
           const scheduleTime = PERIOD_TIMES[period] ?? '08:00';
           const schedule = await prisma.doseSchedule.create({
             data: {
               id: uuidv4(),
               medicineId: medicine.id,
-              slotId: med.recommendedSlot,
+              slotId: slotNum,
               time: scheduleTime,
               period,
               mealTiming: med.mealTiming || 'AFTER_FOOD',
@@ -214,32 +317,157 @@ export class PrescriptionController {
     }
   }
 
-  // Simple parser fallback helper for custom text
-  private static parseCustomPrescriptionText(text: string): ExtractedMedication[] {
-    const lines = text.split('\n').filter((l) => l.trim().length > 0);
-    let slotCounter = 1;
+  // Clinical NLP Parser for custom prescription text
+  private static parseCustomPrescriptionText(text: string): {
+    medications: ExtractedMedication[];
+    doctorName?: string;
+    patientName?: string;
+  } {
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
 
-    return lines.map((line, idx) => {
+    let slotCounter = 1;
+    let doctorName: string | undefined;
+    let patientName: string | undefined;
+
+    const KNOWN_DRUGS = [
+      { name: 'Paracetamol', defaultDosage: 500, unit: 'mg', type: 'round' as const },
+      { name: 'Dolo', defaultDosage: 650, unit: 'mg', type: 'round' as const },
+      { name: 'Calpol', defaultDosage: 500, unit: 'mg', type: 'round' as const },
+      { name: 'Panadol', defaultDosage: 500, unit: 'mg', type: 'round' as const },
+      { name: 'Ibuprofen', defaultDosage: 400, unit: 'mg', type: 'round' as const },
+      { name: 'Aspirin', defaultDosage: 75, unit: 'mg', type: 'round' as const },
+      { name: 'Metformin HCl', defaultDosage: 500, unit: 'mg', type: 'round' as const },
+      { name: 'Metformin', defaultDosage: 500, unit: 'mg', type: 'round' as const },
+      { name: 'Atorvastatin Calcium', defaultDosage: 20, unit: 'mg', type: 'oval' as const },
+      { name: 'Atorvastatin', defaultDosage: 20, unit: 'mg', type: 'oval' as const },
+      { name: 'Lisinopril', defaultDosage: 10, unit: 'mg', type: 'round' as const },
+      { name: 'Amlodipine', defaultDosage: 5, unit: 'mg', type: 'round' as const },
+      { name: 'Telmisartan', defaultDosage: 40, unit: 'mg', type: 'round' as const },
+      { name: 'Losartan', defaultDosage: 50, unit: 'mg', type: 'oval' as const },
+      { name: 'Omeprazole', defaultDosage: 20, unit: 'mg', type: 'capsule' as const },
+      { name: 'Pantoprazole', defaultDosage: 40, unit: 'mg', type: 'oval' as const },
+      { name: 'Pan 40', defaultDosage: 40, unit: 'mg', type: 'oval' as const },
+      { name: 'Amoxicillin', defaultDosage: 500, unit: 'mg', type: 'capsule' as const },
+      { name: 'Augmentin', defaultDosage: 625, unit: 'mg', type: 'oval' as const },
+      { name: 'Azithromycin', defaultDosage: 500, unit: 'mg', type: 'oval' as const },
+      { name: 'Ciprofloxacin', defaultDosage: 500, unit: 'mg', type: 'oval' as const },
+      { name: 'Cetirizine', defaultDosage: 10, unit: 'mg', type: 'round' as const },
+      { name: 'Levocetirizine', defaultDosage: 5, unit: 'mg', type: 'round' as const },
+      { name: 'Montelukast', defaultDosage: 10, unit: 'mg', type: 'round' as const },
+      { name: 'Levothyroxine', defaultDosage: 50, unit: 'mcg', type: 'round' as const },
+      { name: 'Thyronorm', defaultDosage: 50, unit: 'mcg', type: 'round' as const },
+    ];
+
+    const colors = ['#10b981', '#0284c7', '#ec4899', '#f59e0b', '#8b5cf6', '#06b6d4', '#f43f5e'];
+    const medications: ExtractedMedication[] = [];
+    const seen = new Set<string>();
+
+    for (const line of lines) {
       const lower = line.toLowerCase();
+
+      // Check Doctor
+      const drMatch = line.match(/(?:Dr\.?|Doctor)\s+([A-Za-z\s.,]+)/i);
+      if (drMatch && !doctorName) {
+        doctorName = `Dr. ${drMatch[1].replace(/^(?:Dr\.?|Doctor)\s+/i, '').trim()}`;
+        continue;
+      }
+
+      // Check Patient
+      const ptMatch = line.match(/(?:Patient|Pt\.?|Name)\s*[:\-]?\s*([A-Za-z\s]+)/i);
+      if (ptMatch && !patientName) {
+        patientName = ptMatch[1].trim();
+        continue;
+      }
+
+      // Skip non-drug lines
+      if (lower.includes('clinic') || lower.includes('hospital') || lower.includes('date') || lower.includes('sign')) {
+        continue;
+      }
+
+      let drugName = '';
+      let dosage = 500;
+      let unit = 'mg';
+      let tabletType: 'round' | 'oval' | 'capsule' = 'round';
+
+      // Match known drug
+      const matched = KNOWN_DRUGS.find((d) => new RegExp(`\\b${d.name.toLowerCase()}\\b`, 'i').test(lower));
+      if (matched) {
+        drugName = matched.name;
+        dosage = matched.defaultDosage;
+        unit = matched.unit;
+        tabletType = matched.type;
+      } else {
+        // Prefix match: "Tab Dolo", "Cap Omez"
+        const prefix = line.match(/(?:Tab(?:let|\.)?|Cap(?:sule|\.)?)\s+([A-Za-z0-9\-_]+)/i);
+        if (prefix) {
+          drugName = prefix[1].trim();
+          if (line.toLowerCase().includes('cap')) tabletType = 'capsule';
+        } else {
+          // General drug name pattern
+          const generalMatch = line.match(/^([A-Za-z]{3,20})\s+(\d{1,4})/i);
+          if (generalMatch && !['take', 'dose', 'morning', 'afternoon', 'night'].includes(generalMatch[1].toLowerCase())) {
+            drugName = generalMatch[1];
+            dosage = Number(generalMatch[2]) || 500;
+          }
+        }
+      }
+
+      // Custom dosage match
+      const doseMatch = line.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g|ml|iu|tablet|tab)/i);
+      if (doseMatch) {
+        dosage = parseFloat(doseMatch[1]);
+        if (doseMatch[2]) {
+          unit = doseMatch[2].toLowerCase() === 'tab' ? 'mg' : doseMatch[2].toLowerCase();
+        }
+      }
+
+      if (!drugName || seen.has(drugName.toLowerCase())) continue;
+      seen.add(drugName.toLowerCase());
+
+      // Capitalize
+      drugName = drugName.charAt(0).toUpperCase() + drugName.slice(1);
+
+      // Periods
       const periods: Array<'MORNING' | 'AFTERNOON' | 'NIGHT'> = [];
-      if (lower.includes('morning') || lower.includes('mrng') || lower.includes('am')) periods.push('MORNING');
-      if (lower.includes('afternoon') || lower.includes('noon') || lower.includes('lunch')) periods.push('AFTERNOON');
-      if (lower.includes('night') || lower.includes('evening') || lower.includes('pm') || lower.includes('bed')) periods.push('NIGHT');
+      const ratio = line.match(/\b([01])-([01])-([01])\b/);
+      if (ratio) {
+        if (ratio[1] === '1') periods.push('MORNING');
+        if (ratio[2] === '1') periods.push('AFTERNOON');
+        if (ratio[3] === '1') periods.push('NIGHT');
+      } else {
+        if (lower.includes('morning') || lower.includes('mrng') || lower.includes('am') || lower.includes('od')) periods.push('MORNING');
+        if (lower.includes('afternoon') || lower.includes('noon') || lower.includes('lunch')) periods.push('AFTERNOON');
+        if (lower.includes('night') || lower.includes('evening') || lower.includes('pm') || lower.includes('bed')) periods.push('NIGHT');
+        if (lower.includes('bid') || lower.includes('bd')) {
+          if (!periods.includes('MORNING')) periods.push('MORNING');
+          if (!periods.includes('NIGHT')) periods.push('NIGHT');
+        } else if (lower.includes('tid') || lower.includes('tds')) {
+          if (!periods.includes('MORNING')) periods.push('MORNING');
+          if (!periods.includes('AFTERNOON')) periods.push('AFTERNOON');
+          if (!periods.includes('NIGHT')) periods.push('NIGHT');
+        }
+      }
       if (periods.length === 0) periods.push('MORNING');
 
-      const mealTiming: 'BEFORE_FOOD' | 'AFTER_FOOD' = lower.includes('before') ? 'BEFORE_FOOD' : 'AFTER_FOOD';
+      // Meal timing
+      const mealTiming: 'BEFORE_FOOD' | 'AFTER_FOOD' =
+        lower.includes('before') || lower.includes('empty stomach') || lower.includes('ac') ? 'BEFORE_FOOD' : 'AFTER_FOOD';
+
       const dosesPerDay = periods.length;
       const monthlyRequirement = dosesPerDay * 30;
+      const slot = slotCounter <= 10 ? slotCounter : ((slotCounter - 1) % 10) + 1;
+      const color = colors[(slotCounter - 1) % colors.length];
+      slotCounter++;
 
-      const colors = ['#10b981', '#0284c7', '#ec4899', '#f59e0b', '#8b5cf6'];
-      const slot = slotCounter++;
-
-      return {
-        name: line.replace(/before food|after food|morning|night|afternoon/gi, '').trim() || `Prescribed Medication ${idx + 1}`,
-        dosage: 500,
-        unit: 'mg',
-        tabletType: idx % 2 === 0 ? 'round' : 'oval',
-        color: colors[idx % colors.length],
+      medications.push({
+        name: drugName,
+        dosage,
+        unit,
+        tabletType,
+        color,
         periods,
         mealTiming,
         quantityPerDose: 1,
@@ -249,7 +477,28 @@ export class PrescriptionController {
         slotCapacity: 10,
         initialFillCount: 10,
         estimatedRefills: Math.max(1, Math.ceil(monthlyRequirement / 10) - 1),
-      };
-    });
+      });
+    }
+
+    if (medications.length === 0) {
+      medications.push({
+        name: lines[0] ? lines[0].slice(0, 20) : 'Prescribed Tablet',
+        dosage: 500,
+        unit: 'mg',
+        tabletType: 'round',
+        color: '#10b981',
+        periods: ['MORNING'],
+        mealTiming: 'AFTER_FOOD',
+        quantityPerDose: 1,
+        recommendedSlot: 1,
+        dosesPerDay: 1,
+        monthlyRequirement: 30,
+        slotCapacity: 10,
+        initialFillCount: 10,
+        estimatedRefills: 2,
+      });
+    }
+
+    return { medications, doctorName, patientName };
   }
 }

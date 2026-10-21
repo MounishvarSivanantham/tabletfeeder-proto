@@ -4,7 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pi
 import { StatusCard } from '../components/cards/StatusCard';
 import { TrendingUp, CheckCircle, AlertOctagon, BarChart2 } from 'lucide-react';
 
-const MONOCHROME_CHART_COLORS = ['#111111', '#525252', '#737373', '#A3A3A3', '#D4D4D0'];
+const MONOCHROME_CHART_COLORS = ['#000000', '#262626', '#525252', '#737373', '#A3A3A3', '#E5E5E5'];
 
 export function AnalyticsPage() {
   const { events, medicines, slots, totalDispensed, totalFailed } = useSimulation();
@@ -31,8 +31,8 @@ export function AnalyticsPage() {
   }, [events, medicines]);
 
   const pieData = [
-    { name: 'Successful', value: totalDispensed, color: '#111111' },
-    { name: 'Drop Faults', value: totalFailed, color: '#CC0000' },
+    { name: 'Successful', value: totalDispensed, color: '#000000' },
+    { name: 'Drop Faults', value: totalFailed, color: '#FFFFFF' },
   ].filter((d) => d.value > 0);
 
   const inventoryData = slots.map((s) => ({
@@ -47,68 +47,68 @@ export function AnalyticsPage() {
       : 100;
 
   return (
-    <div className="space-y-4 pb-8 select-none">
+    <div className="space-y-6 pb-12 select-none">
       {/* Header Banner */}
-      <div className="bg-white border border-[#111111] p-5 hard-shadow-hover flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border-2 border-black p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#CC0000]">
+          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#525252] block">
             SECTION IX • STATISTICAL AUDIT
           </span>
-          <h2 className="font-serif font-black text-2xl text-[#111111] tracking-tight">
+          <h1 className="font-serif font-black text-3xl sm:text-4xl text-black tracking-tight uppercase">
             Performance Ledger & Actuation Yield
-          </h2>
-          <p className="font-serif italic text-xs text-[#525252] mt-0.5">
+          </h1>
+          <p className="font-body italic text-sm text-[#525252] mt-1 max-w-3xl leading-relaxed">
             Operational yield, dispensation reliability ratios, and radial compartment turnover audit.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs border border-[#111111] px-3 py-1.5 bg-[#F9F9F7]">
-          <BarChart2 size={14} className="text-[#CC0000]" />
-          <span className="font-bold text-[#111111]">CONTINUOUS TELEMETRY AUDIT</span>
+        <div className="flex items-center gap-2.5 font-mono text-xs border-2 border-black px-4 py-2 bg-white">
+          <BarChart2 size={14} strokeWidth={1.5} className="text-black" />
+          <span className="font-bold text-black uppercase">CONTINUOUS TELEMETRY AUDIT</span>
         </div>
       </div>
 
       {/* 4 Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatusCard
           title="TOTAL DISPENSED"
           value={totalDispensed}
           subtitle="All confirmed delivery cycles"
-          icon={<CheckCircle size={18} />}
+          icon={<CheckCircle size={18} strokeWidth={1.5} />}
           color="default"
         />
         <StatusCard
           title="ACTUATION FAULTS"
           value={totalFailed}
           subtitle="Interrupted drop sequences"
-          icon={<AlertOctagon size={18} />}
+          icon={<AlertOctagon size={18} strokeWidth={1.5} />}
           color={totalFailed > 0 ? 'red' : 'default'}
         />
         <StatusCard
           title="DELIVERY YIELD"
           value={`${successRate}%`}
           subtitle="Continuous single-drop fidelity"
-          icon={<TrendingUp size={18} />}
-          color="blue"
+          icon={<TrendingUp size={18} strokeWidth={1.5} />}
+          color="default"
         />
         <StatusCard
           title="HAZARD INCIDENTS"
           value={faultEvents.length}
           subtitle="System diagnostic events"
-          icon={<AlertOctagon size={18} />}
-          color={faultEvents.length > 0 ? 'yellow' : 'default'}
+          icon={<AlertOctagon size={18} strokeWidth={1.5} />}
+          color={faultEvents.length > 0 ? 'red' : 'default'}
         />
       </div>
 
       {/* Main Analytics Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Dispenses by Medicine */}
-        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
-            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+        <div className="bg-white border-2 border-black p-5 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-4">
+            <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
               FIG. 4.1: DISPENSING VOLUME BY PHARMACEUTICAL
             </span>
-            <span className="font-mono text-[10px] text-[#737373]">ITEM REGISTER</span>
+            <span className="font-mono text-[10px] text-[#525252] font-bold">ITEM REGISTER</span>
           </div>
 
           <div className="h-64 w-full">
@@ -116,28 +116,29 @@ export function AnalyticsPage() {
               <BarChart data={byMedicine} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#111111', fontSize: 10, fontWeight: 700, fontFamily: 'monospace' }}
-                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
-                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tick={{ fill: '#000000', fontSize: 10, fontWeight: 700, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: '#000000', strokeWidth: 1.5 }}
+                  tickLine={{ stroke: '#000000', strokeWidth: 1.5 }}
                 />
                 <YAxis
-                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
-                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
-                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tick={{ fill: '#000000', fontSize: 11, fontWeight: 700, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: '#000000', strokeWidth: 1.5 }}
+                  tickLine={{ stroke: '#000000', strokeWidth: 1.5 }}
                   allowDecimals={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#F9F9F7',
-                    border: '1px solid #111111',
+                    backgroundColor: '#000000',
+                    color: '#FFFFFF',
+                    border: '2px solid #000000',
                     borderRadius: 0,
                     fontSize: 12,
                     fontWeight: 'bold',
-                    fontFamily: 'monospace',
-                    boxShadow: '3px 3px 0px 0px #111111',
+                    fontFamily: 'JetBrains Mono',
+                    boxShadow: 'none',
                   }}
                 />
-                <Bar dataKey="count" stroke="#111111" strokeWidth={1}>
+                <Bar dataKey="count" stroke="#000000" strokeWidth={1.5}>
                   {byMedicine.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
                   ))}
@@ -148,12 +149,12 @@ export function AnalyticsPage() {
         </div>
 
         {/* Success / Failure Ratio */}
-        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
-            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+        <div className="bg-white border-2 border-black p-5 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-4">
+            <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
               FIG. 4.2: SUCCESSFUL VS FAULT RATIO
             </span>
-            <span className="font-mono text-[10px] text-[#737373]">BREAKDOWN</span>
+            <span className="font-mono text-[10px] text-[#525252] font-bold">BREAKDOWN</span>
           </div>
 
           {pieData.length > 0 ? (
@@ -166,10 +167,10 @@ export function AnalyticsPage() {
                     cy="50%"
                     innerRadius={50}
                     outerRadius={75}
-                    paddingAngle={2}
+                    paddingAngle={3}
                     dataKey="value"
-                    stroke="#111111"
-                    strokeWidth={1}
+                    stroke="#000000"
+                    strokeWidth={2}
                   >
                     {pieData.map((entry, i) => (
                       <Cell key={i} fill={entry.color} />
@@ -178,77 +179,79 @@ export function AnalyticsPage() {
                   <Legend
                     wrapperStyle={{
                       fontSize: 11,
-                      fontFamily: 'monospace',
+                      fontFamily: 'JetBrains Mono',
                       fontWeight: 700,
-                      color: '#111111',
+                      color: '#000000',
                     }}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#F9F9F7',
-                      border: '1px solid #111111',
+                      backgroundColor: '#000000',
+                      color: '#FFFFFF',
+                      border: '2px solid #000000',
                       borderRadius: 0,
                       fontSize: 12,
                       fontWeight: 'bold',
-                      fontFamily: 'monospace',
-                      boxShadow: '3px 3px 0px 0px #111111',
+                      fontFamily: 'JetBrains Mono',
+                      boxShadow: 'none',
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center font-serif italic text-sm text-[#737373]">
+            <div className="h-64 flex items-center justify-center font-serif italic text-sm text-[#525252]">
               Awaiting dispense sequence execution to render yield ratio.
             </div>
           )}
         </div>
 
         {/* Remaining vs Used Stacked Bar */}
-        <div className="bg-white border border-[#111111] p-4 hard-shadow-hover col-span-1 md:col-span-2 flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#111111] pb-1.5 mb-3">
-            <span className="font-serif font-bold text-xs uppercase tracking-widest text-[#111111]">
+        <div className="bg-white border-2 border-black p-5 col-span-1 md:col-span-2 flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-4">
+            <span className="font-serif font-black text-xs uppercase tracking-widest text-black">
               FIG. 4.3: RADIAL COMPARTMENT CONSUMPTION (REMAINING VS USED)
             </span>
-            <span className="font-mono text-[10px] text-[#737373]">10 COLUMNS</span>
+            <span className="font-mono text-[10px] text-[#525252] font-bold">10 COLUMNS</span>
           </div>
 
-          <div className="h-56 w-full">
+          <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={inventoryData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
                 <XAxis
                   dataKey="name"
-                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
-                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
-                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tick={{ fill: '#000000', fontSize: 11, fontWeight: 700, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: '#000000', strokeWidth: 1.5 }}
+                  tickLine={{ stroke: '#000000', strokeWidth: 1.5 }}
                 />
                 <YAxis
-                  tick={{ fill: '#111111', fontSize: 11, fontWeight: 700, fontFamily: 'monospace' }}
-                  axisLine={{ stroke: '#111111', strokeWidth: 1 }}
-                  tickLine={{ stroke: '#111111', strokeWidth: 1 }}
+                  tick={{ fill: '#000000', fontSize: 11, fontWeight: 700, fontFamily: 'JetBrains Mono' }}
+                  axisLine={{ stroke: '#000000', strokeWidth: 1.5 }}
+                  tickLine={{ stroke: '#000000', strokeWidth: 1.5 }}
                   allowDecimals={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#F9F9F7',
-                    border: '1px solid #111111',
+                    backgroundColor: '#000000',
+                    color: '#FFFFFF',
+                    border: '2px solid #000000',
                     borderRadius: 0,
                     fontSize: 12,
                     fontWeight: 'bold',
-                    fontFamily: 'monospace',
-                    boxShadow: '3px 3px 0px 0px #111111',
+                    fontFamily: 'JetBrains Mono',
+                    boxShadow: 'none',
                   }}
                 />
                 <Legend
                   wrapperStyle={{
                     fontSize: 11,
-                    fontFamily: 'monospace',
+                    fontFamily: 'JetBrains Mono',
                     fontWeight: 700,
-                    color: '#111111',
+                    color: '#000000',
                   }}
                 />
-                <Bar dataKey="remaining" name="In Storage" fill="#111111" stackId="a" stroke="#111111" />
-                <Bar dataKey="used" name="Dispensed" fill="#E5E5E0" stackId="a" stroke="#111111" />
+                <Bar dataKey="remaining" name="In Storage" fill="#000000" stackId="a" stroke="#000000" strokeWidth={1.5} />
+                <Bar dataKey="used" name="Dispensed" fill="#FFFFFF" stackId="a" stroke="#000000" strokeWidth={1.5} />
               </BarChart>
             </ResponsiveContainer>
           </div>

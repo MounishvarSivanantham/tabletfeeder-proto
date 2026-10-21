@@ -1,17 +1,17 @@
-import { Suspense, useState, useRef, useEffect } from 'react';
+import { Suspense, useRef, useEffect } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Html } from '@react-three/drei';
 import { DispenserAssembly3D } from './DispenserAssembly3D';
 import { ErrorBoundary } from '../common/ErrorBoundary';
 import { useSimulationStore } from '../../stores/simulationStore';
 import { simulationEngine } from '../../simulation/SimulationEngine';
-import { Camera, Tag, Trash2, Play, FileText, CheckCircle2 } from 'lucide-react';
+import { Camera, Tag, Trash2, Play, CheckCircle2 } from 'lucide-react';
 
 function LoadingFallback() {
   return (
     <Html center>
-      <div className="bg-white border border-[#111111] px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] shadow-[2px_2px_0px_0px_#111111]">
-        Rendering 3D CAD Digital Twin...
+      <div className="bg-white border-2 border-black px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-black">
+        Rendering Architectural 3D Digital Twin...
       </div>
     </Html>
   );
@@ -63,14 +63,7 @@ function CameraController() {
   );
 }
 
-interface DiscSceneProps {
-  initialBgMode?: 'paper' | 'white';
-}
-
-export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
-  const [paperMode, setPaperMode] = useState<'paper' | 'white'>(initialBgMode);
-  const isPaper = paperMode === 'paper';
-
+export function DiscScene() {
   const show3dLabels = useSimulationStore((s) => s.show3dLabels);
   const cameraPreset = useSimulationStore((s) => s.cameraPreset);
   const isDemoRunning = useSimulationStore((s) => s.isDemoRunning);
@@ -86,10 +79,10 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
   const clearCollectionTray = useSimulationStore((s) => s.clearCollectionTray);
   const setCutawayView = useSimulationStore((s) => s.setCutawayView);
 
-  const bgColor = isPaper ? '#F9F9F7' : '#FFFFFF';
-  const floorColor = isPaper ? '#F5F5F0' : '#FAFAFA';
-  const gridColor1 = '#111111';
-  const gridColor2 = '#E5E5E0';
+  const bgColor = '#FFFFFF';
+  const floorColor = '#FFFFFF';
+  const gridColor1 = '#000000';
+  const gridColor2 = '#E5E5E5';
 
   const handleCameraChange = (
     preset: 'ISOMETRIC' | 'TOP' | 'FRONT' | 'SIDE' | 'CROSS_SECTION' | 'POCKET_DETAIL'
@@ -108,24 +101,23 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: bgColor,
-        transition: 'background-color 0.2s ease',
       }}
     >
       {/* Top-Left Camera & Control Overlays */}
       <div
         style={{
           position: 'absolute',
-          top: 12,
-          left: 12,
+          top: 14,
+          left: 14,
           zIndex: 10,
           display: 'flex',
           flexDirection: 'column',
-          gap: '8px',
+          gap: '10px',
         }}
       >
         {/* Camera Preset Toolbar */}
-        <div className="flex items-center gap-1 bg-white p-1 border border-[#111111] shadow-[2px_2px_0px_0px_#111111]">
-          <Camera size={13} className="text-[#111111] ml-1 mr-1" />
+        <div className="flex items-center gap-1 bg-white p-1.5 border-2 border-black">
+          <Camera size={14} strokeWidth={1.5} className="text-black ml-1 mr-1" />
           {[
             { id: 'ISOMETRIC', label: 'ISO' },
             { id: 'TOP', label: 'TOP (120MM)' },
@@ -137,10 +129,10 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
             <button
               key={id}
               onClick={() => handleCameraChange(id as any)}
-              className={`px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all border ${
+              className={`px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors duration-100 border ${
                 cameraPreset === id
-                  ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
-                  : 'bg-transparent text-[#111111] border-transparent hover:border-[#111111]'
+                  ? 'bg-black text-white border-black'
+                  : 'bg-transparent text-black border-transparent hover:border-black hover:bg-black hover:text-white'
               }`}
             >
               {label}
@@ -149,25 +141,25 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
         </div>
 
         {/* Labels & Tray Actions */}
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setShow3dLabels(!show3dLabels)}
-            className={`flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider border-2 border-black transition-colors duration-100 ${
               show3dLabels
-                ? 'bg-[#111111] text-[#F9F9F7] border-[#111111]'
-                : 'bg-white border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-[#F9F9F7]'
+                ? 'bg-black text-white'
+                : 'bg-white text-black hover:bg-black hover:text-white'
             }`}
           >
-            <Tag size={12} />
+            <Tag size={12} strokeWidth={1.5} />
             <span>{show3dLabels ? 'HIDE 3D LABELS' : 'SHOW 3D LABELS'}</span>
           </button>
 
           {dispensedItemsInTray.length > 0 && (
             <button
               onClick={clearCollectionTray}
-              className="flex items-center gap-1 px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider bg-white border border-[#CC0000] text-[#CC0000] hover:bg-[#CC0000] hover:text-white transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-white border-2 border-black text-black hover:bg-black hover:text-white transition-colors duration-100"
             >
-              <Trash2 size={12} />
+              <Trash2 size={12} strokeWidth={1.5} />
               <span>CLEAR TRAY ({dispensedItemsInTray.length})</span>
             </button>
           )}
@@ -175,23 +167,23 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
           <button
             onClick={() => simulationEngine.runFullDemo()}
             disabled={isDemoRunning}
-            className="flex items-center gap-1.5 px-3 py-1 text-[10px] font-mono font-bold uppercase tracking-wider bg-[#111111] hover:bg-white hover:text-[#111111] text-[#F9F9F7] border border-[#111111] transition-all disabled:opacity-40"
+            className="flex items-center gap-2 px-4 py-1.5 text-[10px] font-mono font-bold uppercase tracking-widest bg-black text-white border-2 border-black hover:bg-white hover:text-black transition-colors duration-100 disabled:opacity-30"
           >
-            <Play size={12} />
-            <span>{isDemoRunning ? 'DEMO IN PROGRESS...' : 'DISPATCH DEMO'}</span>
+            <Play size={12} strokeWidth={1.5} />
+            <span>{isDemoRunning ? 'DEMO ACTUATING...' : 'DISPATCH DEMO'}</span>
           </button>
         </div>
 
         {/* Live Demo Progress Indicator */}
         {isDemoRunning && (
-          <div className="bg-white border border-[#111111] p-2.5 w-64 shadow-[3px_3px_0px_0px_#111111] flex flex-col gap-1.5">
-            <div className="flex justify-between items-center text-[10px] font-mono text-[#111111] font-bold uppercase tracking-wider">
+          <div className="bg-white border-2 border-black p-3 w-64 flex flex-col gap-2">
+            <div className="flex justify-between items-center text-[10px] font-mono text-black font-bold uppercase tracking-wider">
               <span>{demoStatus}</span>
               <span>{demoProgress}%</span>
             </div>
-            <div className="w-full bg-[#E5E5E0] border border-[#111111] h-2">
+            <div className="w-full bg-[#E5E5E5] border border-black h-2">
               <div
-                className="bg-[#111111] h-full transition-all duration-300"
+                className="bg-black h-full transition-all duration-100"
                 style={{ width: `${demoProgress}%` }}
               />
             </div>
@@ -199,41 +191,29 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
         )}
       </div>
 
-      {/* Top-Right Drafting Paper Tone Toggle */}
-      <div style={{ position: 'absolute', top: 12, right: 12, zIndex: 10 }}>
-        <button
-          onClick={() => setPaperMode(isPaper ? 'white' : 'paper')}
-          className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-[#111111] text-[#111111] font-mono text-[10px] font-bold uppercase tracking-wider shadow-[2px_2px_0px_0px_#111111] hover:bg-[#F9F9F7] transition-all"
-          title="Toggle Drafting Canvas Tone"
-        >
-          <FileText size={12} className="text-[#CC0000]" />
-          <span>{isPaper ? 'NEWSPRINT VELLUM' : 'PURE WHITE'}</span>
-        </button>
-      </div>
-
       {/* Bottom-Right Engineering HUD Telemetry Overlay */}
       <div
         style={{
           position: 'absolute',
-          bottom: 12,
-          right: 12,
+          bottom: 14,
+          right: 14,
           zIndex: 10,
           pointerEvents: 'none',
         }}
       >
-        <div className="bg-white/95 border border-[#111111] p-2.5 shadow-[2px_2px_0px_0px_#111111] font-mono text-[10px] space-y-1.5 backdrop-blur-xs min-w-[210px]">
-          <div className="flex items-center justify-between gap-2 border-b border-[#111111] pb-1">
-            <div className="flex items-center gap-1">
-              <CheckCircle2 size={12} className="text-[#16a34a]" />
-              <span className="font-bold text-[#111111]">SINGLE-DOSE GUARANTEE</span>
+        <div className="bg-white border-2 border-black p-3.5 font-mono text-[10px] space-y-2 min-w-[220px]">
+          <div className="flex items-center justify-between gap-3 border-b-2 border-black pb-1.5">
+            <div className="flex items-center gap-1.5">
+              <CheckCircle2 size={13} strokeWidth={1.5} className="text-black" />
+              <span className="font-bold text-black uppercase">SINGLE-DOSE GUARANTEE</span>
             </div>
-            <span className="text-[9px] px-1 py-0.2 bg-[#dcfce7] text-[#166534] border border-[#22c55e] font-bold">
+            <span className="text-[9px] px-1.5 py-0.5 bg-black text-white font-bold">
               100%
             </span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[#525252]">
             <span>DOSE FORMAT:</span>
-            <span className="font-bold text-[#111111]">
+            <span className="font-bold text-black">
               {dispenserType === 'CAPSULE' ? 'CAPSULE (Ø8.5mm)' : 'TABLET (Ø10mm)'}
             </span>
           </div>
@@ -242,23 +222,16 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
             <span
               className={
                 sensors.tabletDetected === 'DETECTED'
-                  ? 'text-[#dc2626] font-bold flex items-center gap-1'
-                  : 'text-[#16a34a] font-bold flex items-center gap-1'
+                  ? 'bg-black text-white px-1 font-bold'
+                  : 'text-black font-bold'
               }
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  sensors.tabletDetected === 'DETECTED'
-                    ? 'bg-red-500 animate-ping'
-                    : 'bg-green-500'
-                }`}
-              />
-              {sensors.tabletDetected === 'DETECTED' ? 'BEAM OCCLUDED' : 'CLEAR'}
+              {sensors.tabletDetected === 'DETECTED' ? '[ OCCLUDED ]' : 'CLEAR'}
             </span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[#525252]">
             <span>CYCLE PHASE:</span>
-            <span className="font-bold text-[#111111]">PHASE {activeSequenceStep} OF 6</span>
+            <span className="font-bold text-black">PHASE {activeSequenceStep} OF 6</span>
           </div>
         </div>
       </div>
@@ -267,7 +240,7 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
       <div className="absolute inset-0 overflow-hidden">
         <ErrorBoundary
           fallback={
-            <div className="flex items-center justify-center h-full text-[#737373] font-mono text-xs uppercase tracking-wider">
+            <div className="flex items-center justify-center h-full text-[#525252] font-mono text-xs uppercase tracking-wider">
               3D SCHEMATIC CAD VIEWPORT UNAVAILABLE
             </div>
           }
@@ -277,21 +250,21 @@ export function DiscScene({ initialBgMode = 'paper' }: DiscSceneProps) {
             <PerspectiveCamera makeDefault position={[0, 5.5, 8.8]} fov={45} />
             <CameraController />
 
-            <ambientLight intensity={0.95} />
+            <ambientLight intensity={1.1} />
             <directionalLight
               position={[6, 12, 6]}
-              intensity={1.6}
+              intensity={1.8}
               castShadow
               shadow-mapSize={[1024, 1024]}
             />
-            <directionalLight position={[-6, 8, -4]} intensity={0.7} color="#e2e8f0" />
+            <directionalLight position={[-6, 8, -4]} intensity={0.6} color="#ffffff" />
             <pointLight position={[0, -1, 3]} intensity={0.4} color="#ffffff" />
 
             <Suspense fallback={<LoadingFallback />}>
               <DispenserAssembly3D isWhiteBg={true} />
               <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.5, 0]} receiveShadow>
                 <planeGeometry args={[32, 32]} />
-                <meshStandardMaterial color={floorColor} roughness={0.8} metalness={0.1} />
+                <meshStandardMaterial color={floorColor} roughness={0.9} metalness={0.0} />
               </mesh>
               <gridHelper args={[24, 24, gridColor1, gridColor2]} position={[0, -2.49, 0]} />
             </Suspense>

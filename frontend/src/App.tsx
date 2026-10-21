@@ -46,6 +46,7 @@ export default function App() {
 
         {/* Step 2: Auto Mode - AI Prescription Scan, Meal Timing & Monthly Calculation */}
         <Route path="/setup/auto" element={<AutoPrescriptionPage />} />
+        <Route path="/auto-prescription" element={<AutoPrescriptionPage />} />
 
         {/* Operator Dashboard & Mechanism Digital Twin Suite */}
         <Route element={<AppLayout />}>

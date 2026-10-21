@@ -6,11 +6,11 @@ export function EmergencyStop() {
 
   if (emergencyStopActive) {
     return (
-      <div className="flex items-center gap-3">
-        <div className="bg-[#CC0000] border border-[#111111] px-4 py-2 text-white">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="bg-black border-2 border-black px-4 py-2.5 text-white">
           <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-widest">
-            <AlertOctagon size={16} className="animate-pulse" />
-            <span>SYSTEM HALTED • E-STOP ENGAGED</span>
+            <AlertOctagon size={16} strokeWidth={1.5} />
+            <span>[ SYSTEM HALTED • E-STOP ENGAGED ]</span>
           </div>
         </div>
         <button
@@ -18,7 +18,7 @@ export function EmergencyStop() {
           className="btn-primary"
           title="Reset emergency halt and re-initialize system"
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={14} strokeWidth={1.5} />
           <span>RESET SYSTEM</span>
         </button>
       </div>
@@ -28,12 +28,11 @@ export function EmergencyStop() {
   return (
     <button
       onClick={() => emergencyStop()}
-      className="btn-danger flex items-center gap-2 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest"
+      className="btn-danger w-full sm:w-auto"
       title="Emergency Stop — halts all mechanism operations immediately"
     >
-      <AlertOctagon size={16} />
+      <AlertOctagon size={16} strokeWidth={1.5} />
       <span>EMERGENCY STOP</span>
     </button>
   );
 }
-

@@ -3,7 +3,7 @@ import type { Medicine, DoseSchedule, SystemEvent, TabletSlot } from '../types';
 
 const api = axios.create({
   baseURL: (import.meta as any).env?.VITE_API_URL ?? 'http://localhost:3001',
-  timeout: 10000,
+  timeout: 30000,
 });
 
 // --- Auth & Device Pairing ---
@@ -57,7 +57,14 @@ export interface ExtractedMedicationDto {
 }
 
 export const prescriptionsApi = {
-  analyze: (data: { imageUrl?: string; rawText?: string; sampleType?: string }) =>
+  analyze: (data: {
+    imageUrl?: string;
+    rawText?: string;
+    sampleType?: string;
+    extractedMedications?: ExtractedMedicationDto[];
+    patientName?: string;
+    doctorName?: string;
+  }) =>
     api.post<{
       analysisId: string;
       prescriptionImage: string;

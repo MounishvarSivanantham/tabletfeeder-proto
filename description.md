@@ -12,6 +12,7 @@ The **MediRotary AI** appliance is a connected medical robotics and digital twin
    - **Auto Mode (AI Prescription Engine)**: Users take a photograph of their doctor's paper prescription. An AI vision model extracts medicine names, dosages, frequencies, and meal timings (*Before Food* vs. *After Food* across *Morning*, *Afternoon*, and *Night*). The system automatically assigns optimal radial chambers (Slots 1–10), calculates the total 30-day monthly tablet requirement (including multi-period consumption), and presents an interactive verification card for explicit user authorization.
    - **Manual Mode**: Complete granular control for manual drug cataloging, slot allocation, dosing times, and refill quantities.
 3. **Mechatronic Digital Twin & 17-Step Safe Dispensing**: A sub-degree NEMA 17 stepper motor rotates a 120mm 10-slot radial carousel via the shortest angular path. Closed-loop infrared beam-break optical sensors verify that tablets physically drop into the collection tray before recording 21 CFR Part 11 compliant audit logs.
+4. **Resilient Large Payload Architecture**: Native client-side image compression and a 50MB server payload threshold support high-resolution mobile camera uploads and document scans without entity-too-large or 500 errors.
 
 ---
 
@@ -19,26 +20,27 @@ The **MediRotary AI** appliance is a connected medical robotics and digital twin
 
 ```mermaid
 flowchart TD
-    Start([Unbox Smart Tablet Feeder]) --> Connect{Connect Device}
-    Connect -->|Scan Chassis QR| QRScan[Camera Scans QR Code]
-    Connect -->|Manual Input| UnitCode[Enter Unique Device ID e.g. STF-8820]
+    Start([Unbox MediRotary Hardware]) --> Connect{Connect Device}
+    Connect -->|Scan Chassis QR| QRScan[Camera Viewfinder Scans QR Code]
+    Connect -->|Manual Input| UnitCode[Enter Unique Device ID e.g. STF-8820-A1]
     
     QRScan --> DevicePair[Pair Device 1-to-1]
     UnitCode --> DevicePair
     
-    DevicePair --> AuthCheck{Existing Account?}
-    AuthCheck -->|No| Register[Create Device Login Credentials]
+    DevicePair --> AuthCheck{Existing Account for Unit?}
+    AuthCheck -->|No| Register[Create 1-to-1 Master Credentials]
     AuthCheck -->|Yes| Login[Sign In with Email / Password]
     Login -->|Forgot?| ForgotPass[Forgot Password Recovery Flow]
     ForgotPass --> Login
     Register --> Dashboard[Device Ready / Dashboard]
     Login --> Dashboard
 
-    Dashboard --> ModeSelect{Select Configuration Mode}
+    Dashboard --> ModeSelect{Select Operating Mode}
     
     %% AUTO MODE
     ModeSelect -->|Auto Mode| RxUpload[Upload Doctor's Prescription Photo]
-    RxUpload --> AIParser[AI Vision OCR & Pharmacological Extraction]
+    RxUpload --> ClientOpt[Client-Side Canvas Image Optimization]
+    ClientOpt --> AIParser[AI Vision OCR & Pharmacological Extraction]
     AIParser --> ExtractData["Extracted Data:
     • Tablet Name & Dosage
     • Meal Timing: Before / After Food
@@ -77,22 +79,22 @@ flowchart TD
 - **Physical Chassis QR Code**: Every hardware unit features a laser-etched QR code on the feeder housing containing a signed onboarding payload:
   ```json
   {
-    "deviceUid": "STF-7740-921A",
-    "model": "STF-10X-REV2",
+    "deviceUid": "STF-8820-A1",
+    "model": "MediRotary-10X-PRO",
     "macAddress": "70:04:1B:A2:4E:90",
     "pairingNonce": "e8d91f2c90ab"
   }
   ```
-- **Manual Device Code Fallback**: If the camera is unavailable, the user types the 10-character alphanumeric **Unit Code** printed beneath the QR code (e.g., `STF-7740-921A`).
+- **Manual Device Code Fallback**: If the camera is unavailable, the user types the 10-character alphanumeric **Unit Code** printed beneath the QR code (e.g., `STF-8820-A1`).
 
 ### 3.2 1-Device to 1-Login Account Binding
-- To enforce clinical accountability and prevent unauthorized cross-dispensing, **one physical device binds strictly to one primary user credential** in the database.
-- Attempting to pair an already-registered device requires factory unlinking or primary account authorization.
+- To enforce clinical accountability and prevent unauthorized cross-dispensing, **one physical device binds strictly to one primary user credential** in the database (`User.deviceId @unique` in Prisma).
+- Attempting to pair an already-registered device requires logging into the linked account or unlinking via verified reset.
 
 ### 3.3 Authentication Capabilities
-- **Registration**: Email, Password (hashed via bcrypt/Argon2), Full Name, Emergency Contact Phone.
-- **Login**: Device UID verification + Password authentication with JWT session token.
-- **Forgot Password Recovery**: Secure token-based password reset via email/SMS link with a 15-minute expiry.
+- **Registration**: Email, Password (hashed via bcrypt), Full Name, Emergency Contact Phone.
+- **Login**: Device UID verification + Password authentication returning JWT bearer token.
+- **Forgot Password Recovery**: Secure token-based password reset via `/api/auth/forgot-password` and `/api/auth/reset-password` with 15-minute verification token expiry.
 
 ---
 
@@ -103,9 +105,9 @@ flowchart TD
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        PRESCRIPTION PHOTO UPLOAD                       │
-│                       [ Captured via Camera / File ]                   │
+│              [ Camera Snapshot / File Picker / Presets ]               │
 └───────────────────────────────────┬────────────────────────────────────┘
-                                    │
+                                    │ (Client-Side Canvas Scaler)
                                     ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                   AI MULTIMODAL EXTRACTION ENGINE                      │
@@ -128,7 +130,7 @@ flowchart TD
 │                MONTHLY CONSUMPTION & REFILL CALCULATOR                 │
 │   Formula: (Doses per Day) × 30 Days = Total Monthly Count             │
 │   • Metformin: Morning (1) + Night (1) = 2/day × 30 = 60 Tablets       │
-│   • Chamber Capacity = 10 tablets -> Suggests 6 fill batches / refill  │
+│   • Slot Capacity = 10 tablets -> Suggests 5 refill cycles / month     │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │
                                     ▼
@@ -141,40 +143,42 @@ flowchart TD
 ```
 
 #### Detailed Auto Mode Steps:
-1. **Prescription Capture**: The user uploads an image (JPG/PNG/HEIC) of a handwritten or printed prescription.
+1. **Prescription Ingestion & High-Resolution Optimization**:
+   - The user selects a photo (JPG/PNG/HEIC) or captures a camera frame.
+   - An offscreen canvas automatically downsamples massive 48MP mobile photos to 1600px max dimension at 85% JPEG quality.
+   - The Express backend parses payloads up to **50MB**, eliminating `413` or `500` payload size errors.
 2. **AI Clinical Extraction**:
    - Analyzes Rx entities and extracts:
-     - `medicineName`: e.g., "Metformin Hydrochloride"
+     - `name`: e.g., "Metformin HCl"
      - `dosage`: e.g., 500, `unit`: "mg"
-     - `mealTiming`: `BEFORE_FOOD` or `AFTER_FOOD`
+     - `mealTiming`: `BEFORE_FOOD` vs. `AFTER_FOOD` vs. `WITH_FOOD`
      - `periods`: Binary indicators across:
-       - **Morning (`MRNG`)**: Standardized to `08:00 AM`
-       - **Afternoon (`AFTERNOON`)**: Standardized to `01:00 PM`
-       - **Night (`NIGHT`)**: Standardized to `08:00 PM`
-3. **Optimal Slot Allocation**:
-   - The algorithm assigns unassigned radial chambers ($1 \dots 10$) in sequential order.
-   - Prevents mixing different drugs within the same chamber.
+       - **Morning (`MORNING`)**: Standardized to `08:00`
+       - **Afternoon (`AFTERNOON`)**: Standardized to `13:00`
+       - **Night (`NIGHT`)**: Standardized to `20:00`
+3. **Sequential Slot Allocation**:
+   - The algorithm assigns radial chambers ($1 \dots 10$) in sequential order.
+   - Isolates individual medications to dedicated single-variety chambers.
 4. **Monthly Dosage Calculator**:
-   - Automatically computes monthly needs:
+   - Automatically computes 30-day needs:
      $$\text{Daily Total} = \sum (\text{Qty}_{\text{morning}} + \text{Qty}_{\text{afternoon}} + \text{Qty}_{\text{night}})$$
      $$\text{Monthly Requirement} = \text{Daily Total} \times 30 \text{ Days}$$
-   - *Example Scenario*: If Metformin is prescribed 1 tablet in the Morning (After Food) and 1 tablet at Night (After Food):
+   - *Example Scenario*: If Metformin is taken in 2 periods (Morning + Night):
      - Daily count: $1 + 1 = 2 \text{ tablets/day}$.
-     - 30-day monthly requirement: $2 \times 30 = 60 \text{ tablets}$.
-     - Since slot capacity is 10 tablets, the system creates an initial load instruction (10 tablets) and schedules automatic low-stock refill reminders when remaining inventory drops $\le 3$.
+     - 30-day requirement: $2 \times 30 = 60 \text{ tablets/month}$.
+     - Since chamber capacity is 10 tablets, the system creates an initial load instruction (10 tablets) and schedules refill alerts when remaining inventory drops $\le 3$.
 5. **Interactive Verification & User Authorization**:
-   - The parsed schedule is presented in a high-clarity clinical verification modal.
-   - The user inspects the drug names, assigned slot numbers, meal instructions, and monthly tablet estimates.
-   - The user must explicitly click **"Confirm & Authorize Schedule"** to lock the parameters and write them to the feeder's database.
+   - Parsed schedules are presented in an interactive card grid. Users can toggle meal timings or periods with real-time recalculation of monthly quantities.
+   - User clicks **"Authorize & Program Dispenser"**, writing medicines, slot inventories, and dose schedules directly into MongoDB Atlas.
 
 ---
 
 ### 4.2 Manual Mode — Direct Operator Control
-For over-the-counter vitamins, non-prescription supplements, or manual overrides:
+For over-the-counter vitamins, non-prescription supplements, or custom medical regimens:
 - Direct selection of any radial slot (1 to 10).
-- Manual input of tablet title, active dosage, form factor (round/oval/capsule), and color tag.
-- Independent schedule creator: custom hours/minutes, frequency (`ONCE`, `DAILY`, `MULTIPLE_DAILY`), and meal timing tags.
-- Manual inventory stock adjustments and refill logging.
+- Manual input of tablet title, strength, form factor (round/oval/capsule), and color tag.
+- Independent schedule creator: custom clock time (HH:MM), frequency (`ONCE`, `DAILY`, `MULTIPLE_DAILY`), and meal timing tags.
+- Manual inventory adjustments and physical refill logging.
 
 ---
 
@@ -204,7 +208,17 @@ For over-the-counter vitamins, non-prescription supplements, or manual overrides
   - If $\Delta\theta \le 180^\circ$: Stepper turns **Clockwise (CW)**.
   - If $\Delta\theta > 180^\circ$: Stepper turns **Counter-Clockwise (CCW)** by $(360^\circ - \Delta\theta)$.
 
-### 5.2 Sensor Systems
+### 5.2 7-Layer Mechanical Assembly
+The 3D CAD digital twin decomposes the physical dispensing unit into 7 physical layers:
+1. **Layer 1: Transparent Polycarbonate Cover**: Protective acrylic lid with M3 socket screws.
+2. **Layer 2: Rotary Disc Carousel**: 10 radial storage columns at 36° steps.
+3. **Layer 3: Single-Pocket Singulator**: Calibrated pocket capturing exactly ONE tablet.
+4. **Layer 4: Base Housing Chassis**: Enclosure featuring 35° gravity drop funnel.
+5. **Layer 5: 12mm Exit Chute Gate**: Narrow gravity aperture preventing pill wedging.
+6. **Layer 6: Collection Tray**: Patient retrieval basin with sensor beam alignment.
+7. **Layer 7: Actuator Drive Train**: NEMA 17 stepper, D-shaft coupler, and wiring harness.
+
+### 5.3 Sensor Systems
 | Sensor | Technology | Placement | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Home Sensor** | Hall-Effect Switch | Rotor Hub (0° Index) | Closed-loop zero-reference calibration |
@@ -212,7 +226,7 @@ For over-the-counter vitamins, non-prescription supplements, or manual overrides
 | **Slot Switch** | Microswitch / Proximity | Under Chamber Disc | Verifies presence of tablets in active chamber |
 | **Current / Jam**| TMC2209 StallGuard (EMF) | Motor Power Line | Instant halt upon mechanical jam or torque spike |
 
-### 5.3 17-Step Deterministic Dispensing Sequence
+### 5.4 17-Step Deterministic Dispensing Sequence
 ```mermaid
 sequenceDiagram
     autonumber
@@ -245,8 +259,6 @@ sequenceDiagram
 
 ## 6. Database Schema (Prisma + MongoDB Atlas)
 
-Configured for MongoDB replica sets using native ObjectIds mapped from UUIDs and auto-integers.
-
 ```prisma
 datasource db {
   provider = "mongodb"
@@ -260,8 +272,8 @@ generator client {
 // 1-to-1 Device Pairing & Authentication
 model Device {
   id              String        @id @default(uuid()) @map("_id")
-  deviceUid       String        @unique // e.g. "STF-7740-921A"
-  model           String        @default("STF-10X-REV2")
+  deviceUid       String        @unique // e.g. "STF-8820-A1"
+  model           String        @default("MediRotary-10X-PRO")
   macAddress      String?
   registeredAt    DateTime      @default(now())
   user            User?         @relation(fields: [userId], references: [id])
@@ -375,24 +387,22 @@ model SystemEvent {
 
 ## 7. REST API Reference
 
-Backend server operates on `http://localhost:3001` with CORS enabled for `http://localhost:5173`.
+Backend server operates on `http://localhost:3001` with CORS enabled for `http://localhost:5173`. Express middleware configured with `50mb` JSON body limit.
 
 ### 7.1 Device Onboarding & Authentication
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/verify-device` | Validates QR code or manual unit code (`deviceUid`). |
 | `POST` | `/api/auth/register` | Creates 1-to-1 account credentials linked to verified `deviceUid`. |
-| `POST` | `/api/auth/login` | Authenticates device account and returns JWT token. |
+| `POST` | `/api/auth/login` | Authenticates device account and returns JWT bearer token. |
 | `POST` | `/api/auth/forgot-password` | Initiates password recovery email with reset token. |
 | `POST` | `/api/auth/reset-password` | Resets password using verification token. |
 
 ### 7.2 AI Prescription Engine
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/prescriptions/upload` | Uploads doctor's prescription image. |
-| `POST` | `/api/prescriptions/analyze` | AI analysis extracting medicine, dosage, periods, and meal timing. |
-| `POST` | `/api/prescriptions/calculate-monthly`| Calculates 30-day tablet demand and suggests chamber allocation. |
-| `POST` | `/api/prescriptions/authorize` | User authorizes extracted schedule, automatically populating slots. |
+| `POST` | `/api/prescriptions/analyze` | AI analysis extracting medicine, dosage, periods, and meal timing. Supports base64 data URLs up to 50MB. |
+| `POST` | `/api/prescriptions/authorize` | User authorizes extracted schedule, automatically populating MongoDB slots and dose schedules. |
 
 ### 7.3 Medicines & Schedule Management
 | Method | Endpoint | Description |
@@ -421,10 +431,14 @@ Backend server operates on `http://localhost:3001` with CORS enabled for `http:/
 frontend/src/
 ├── components/
 │   ├── 3d/
-│   │   ├── DispenserAssembly3D.tsx    # Complete Three.js assembly, exploded view, cutaways
+│   │   ├── DispenserAssembly3D.tsx    # Complete 7-layer CAD assembly, exploded view, cutaways
+│   │   ├── HeroMechanismCanvas.tsx    # Cinematic studio lighting, idle rotation, quick slot selector
 │   │   ├── RotaryDisc3D.tsx           # 10-slot rotor disc with pill geometries
 │   │   ├── MotorBase.tsx              # NEMA 17 stepper body & shaft mount
 │   │   └── DiscScene.tsx              # R3F canvas, lights, shadows & orbit controls
+│   ├── common/
+│   │   ├── MediRotaryLogo.tsx         # Custom 10-segment rotary mechanism brand mark
+│   │   └── ErrorBoundary.tsx          # Resilient React error boundary
 │   ├── cards/
 │   │   ├── StatusCard.tsx             # Telemetry summary cards
 │   │   ├── SensorCard.tsx             # Live optical, home & jam sensor badges
@@ -436,11 +450,13 @@ frontend/src/
 │   │   └── CadControlToolbar.tsx      # Exploded view & cutaway toggles
 │   └── layout/
 │       ├── AppLayout.tsx              # Master responsive frame
-│       ├── Header.tsx                 # Command masthead, RTC clock & ledger toggle
+│       ├── Header.tsx                 # Command masthead, MediRotaryLogo & ledger toggle
 │       ├── Sidebar.tsx                # 10-stage operator navigation pipeline
 │       └── StatusPanel.tsx            # Telemetry ledger right drawer
 ├── pages/
-│   ├── LandingPage.tsx                # Front overview & radial chamber inspector
+│   ├── LandingPage.tsx                # Product launch page: "Precision in Every Dose"
+│   ├── OnboardingPage.tsx             # Hardware QR scan, 1-to-1 auth, forgot password
+│   ├── AutoPrescriptionPage.tsx       # AI Rx scanner, meal timing, monthly dosage, authorize
 │   ├── DashboardPage.tsx              # System metrics & rapid manual dispensing
 │   ├── SimulatorPage.tsx              # 17-step workflow monitor & controls
 │   ├── MechanismPage.tsx              # Real-time 3D Digital Twin inspection
@@ -451,13 +467,10 @@ frontend/src/
 │   ├── EventsPage.tsx                 # 21 CFR Part 11 event audit log
 │   ├── AnalyticsPage.tsx              # Recharts adherence & throughput charts
 │   └── SettingsPage.tsx               # Kinematic RPM, microsteps & acceleration
-├── simulation/
-│   ├── SimulationEngine.ts            # Master simulation loop and schedule trigger
-│   ├── RotaryDisc.ts                  # Shortest-path rotational kinematics (CW/CCW)
-│   ├── MotorSimulator.ts              # Stepper motor velocity profiling
-│   ├── SensorSimulator.ts             # Optical beam-break, home & jam models
-│   └── DispensingSequencer.ts         # 17-step state machine with safety interlocks
+├── services/
+│   └── api.ts                         # Axios client with authApi and prescriptionsApi
 └── stores/
+    ├── deviceAuthStore.ts             # 1-to-1 device pairing & user authentication store
     └── simulationStore.ts             # Zustand reactive telemetry store
 ```
 
@@ -507,15 +520,15 @@ npm run build
 
 | Attribute | Auto Mode (AI Rx Workflow) | Manual Mode |
 | :--- | :--- | :--- |
-| **Input Source** | Photo of Doctor's Paper Prescription | Direct Manual Form Input |
+| **Input Source** | Photo of Doctor's Paper Prescription (up to 50MB) | Direct Manual Form Input |
 | **Parsing Method**| Multimodal AI Vision OCR & NER Extraction | Operator Keyboard Entry |
 | **Timing Class** | Automated (`BEFORE_FOOD`, `AFTER_FOOD`) | Manual selection from dropdown |
 | **Daily Periods** | Automated (`MORNING`, `AFTERNOON`, `NIGHT`) | Custom specific clock timestamps |
-| **Chamber Assign**| Auto-allocated to available slots (1–10) | Operator selects specific slot |
-| **Monthly Estimate**| Automatic calculation: $\text{Daily} \times 30$ | Operator calculates replenishment |
-| **Verification Gate**| Interactive Verification Card + Authorization | Direct Save |
+| **Chamber Assign**| Auto-allocated to available slots in sequential order (1–10) | Operator selects specific slot |
+| **Monthly Estimate**| Automatic calculation: $\text{Doses/Day} \times 30$ | Operator calculates replenishment |
+| **Verification Gate**| Interactive Verification Card + Explicit Authorization | Direct Save |
 | **Target User** | Everyday Patient, Eldercare Nurse | Biomedical Engineer, System Admin |
 
 ---
 
-*Smart Tablet Feeder — Precision Biomedical Simulation, Autonomous AI Prescription Scheduling & 3D Mechatronic Prototype.*
+*MediRotary AI — Precision in Every Dose: Autonomous Rotary Pharmacological Dispensing & 3D Digital Twin Platform.*
